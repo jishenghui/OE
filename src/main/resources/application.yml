@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: online-Examination
+  datasource:
+    url: jdbc:mysql://localhost:3306/online_exam_system?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: a574086m
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      connection-timeout: 20000
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      maximum-pool-size: 20
+      minimum-idle: 5
+
+# MyBatis-Plus配置
+mybatis-plus:
+  global-config:
+    db-config:
+      # 主键策略 AUTO->自动生成
+      id-type: auto
+      # 逻辑已删除值(-1)
+      logic-delete-value: -1
+      # 逻辑未删除值(1)
+      logic-not-delete-value: 1
+
+  configuration:
+    # SQL日志输出到控制台
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+
+  # mapper xml文件路径
+  mapper-locations: classpath*:/mapper/**/*.xml
+
+  # entity包配置
+  type-aliases-package: com.example.demo.entity
+
+# 启动端口：
+server:
+    port: 13400
