@@ -1,5 +1,8 @@
 package com.example.demo.config;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
@@ -35,17 +38,29 @@ public class SessionConfig {
         DefaultCookieSerializer serializer = new DefaultCookieSerializer();
         serializer.setCookieMaxAge(60 * 60 * 24 * 30);
         serializer.setCookieName("user");
-        // 不设置特定的域名，这样Cookie会绑定到当前请求的域名和端口
-        // 这样可以同时支持localhost和127.0.0.1
+        // 设置cookie路径为根路径
         serializer.setCookiePath("/");
-        // 添加SameSite属性，增强安全性
+        // 设置SameSite属性为Lax
         serializer.setSameSite("Lax");
+        // 重要：允许在HTTP环境下使用Cookie（开发环境）
+        serializer.setUseSecureCookie(false);
+        // 重要：设置域名为空，允许在任何域名下使用Cookie
+        serializer.setDomainNamePattern("^.+?\\.(\\w+\\.[a-z]+)$");
         return serializer;
     }
     
     @Bean
     public RedisSerializer<Object> springSessionDefaultRedisSerializer() {
-        return new GenericJackson2JsonRedisSerializer();
+        // 创建ObjectMapper并注册JavaTimeModule以支持LocalDateTime等时间类型
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new JavaTimeModule());
+        // 启用类型信息存储，以便反序列化时能正确还原对象类型
+        objectMapper.activateDefaultTyping(
+            objectMapper.getPolymorphicTypeValidator(),
+            ObjectMapper.DefaultTyping.NON_FINAL);
+        // 添加类型信息到JSON中
+        objectMapper.enableDefaultTyping(ObjectMapper.DefaultTyping.NON_FINAL);
+        return new GenericJackson2JsonRedisSerializer(objectMapper);
     }
 
 }

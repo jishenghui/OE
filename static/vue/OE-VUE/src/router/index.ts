@@ -142,8 +142,8 @@ router.beforeEach((to, from, next) => {
   
   const userInfo = localStorage.getItem('userInfo')
   
-  // 如果访问登录页，直接放行
-  if (to.path === '/login') {
+  // 如果访问登录页或注册页，直接放行
+  if (to.path === '/login' || to.path === '/register') {
     next()
     return
   }

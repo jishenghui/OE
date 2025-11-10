@@ -37,6 +37,7 @@
 import { ref, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
+import { postForm } from '../utils/api'
 
 const router = useRouter()
 const loginFormRef = ref()
@@ -60,40 +61,46 @@ const rules = {
 }
 
 const handleLogin = async () => {
-  // 表单验证
-  await loginFormRef.value.validate()
-  
-  // 模拟登录请求（实际项目中应调用API）
-  // 这里使用模拟数据进行演示
-  if (loginForm.username === 'admin' && loginForm.password === 'admin123' && loginForm.roleId === '1') {
-    // 存储用户信息到本地存储
-    localStorage.setItem('userInfo', JSON.stringify({
-      username: loginForm.username,
-      roleId: loginForm.roleId,
-      roleName: '管理员'
-    }))
+  try {
+    // 表单验证
+    await loginFormRef.value.validate()
     
-    ElMessage.success('登录成功')
-    // 根据角色跳转到对应页面
-    router.push('/admin/dashboard')
-  } else if (loginForm.username === 'teacher' && loginForm.password === 'teacher123' && loginForm.roleId === '2') {
-    localStorage.setItem('userInfo', JSON.stringify({
+    // 使用API工具类发送登录请求
+    const result = await postForm('/user/login', {
       username: loginForm.username,
-      roleId: loginForm.roleId,
-      roleName: '教师'
-    }))
-    ElMessage.success('登录成功')
-    router.push('/teacher/dashboard')
-  } else if (loginForm.username === 'student' && loginForm.password === 'student123' && loginForm.roleId === '3') {
-    localStorage.setItem('userInfo', JSON.stringify({
-      username: loginForm.username,
-      roleId: loginForm.roleId,
-      roleName: '考生'
-    }))
-    ElMessage.success('登录成功')
-    router.push('/student/dashboard')
-  } else {
-    ElMessage.error('用户名、密码或角色不正确')
+      password: loginForm.password,
+      roleId: loginForm.roleId
+    })
+    
+    if (result.code === 200) {
+      // 登录成功，存储用户信息到本地存储
+      const userData = result.data
+      localStorage.setItem('userInfo', JSON.stringify({
+        username: userData.username,
+        userId: userData.userId,
+        roleId: userData.roleId.toString(),
+        realName: userData.realName,
+        roleName: userData.roleId === 1 ? '管理员' : userData.roleId === 2 ? '教师' : '考生'
+      }))
+      
+      // 弹出欢迎气泡
+      ElMessage.success(`欢迎${userData.username}`)
+      
+      // 根据角色跳转到对应页面
+      if (userData.roleId === 1) {
+        router.push('/admin/dashboard')
+      } else if (userData.roleId === 2) {
+        router.push('/teacher/dashboard')
+      } else if (userData.roleId === 3) {
+        router.push('/student/dashboard')
+      }
+    } else {
+      // 登录失败，显示失败信息
+      ElMessage.error(result.msg || '登录失败，请重试')
+    }
+  } catch (error) {
+    console.error('登录请求失败:', error)
+    ElMessage.error('网络错误，请检查后端服务是否正常运行')
   }
 }
 

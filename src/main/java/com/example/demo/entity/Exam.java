@@ -74,6 +74,7 @@ public class Exam implements Serializable {
 
     /**
      * 状态：0-未开始，1-进行中，2-已结束
+     * TODO 需要做定时任务修改状态，但毕竟只是一个一天速成，不做！
      */
     private Integer status;
 

@@ -34,7 +34,9 @@ public class UserController {
     public AjaxJson login(@RequestParam String username, @RequestParam String password, @RequestParam Integer roleId, HttpServletRequest request) {
         AjaxJson login = userService.login(username, password, roleId);
         if(login.code==200){
-            request.setAttribute("user", login.getData(User.class));
+            // 将用户信息存储到Session中，而不是请求属性中
+            request.getSession().setAttribute("user", login.getData(User.class));
+            System.out.println("登陆成功"+login.getData(User.class));
         }
         return login;
     }
@@ -44,7 +46,8 @@ public class UserController {
      */
     @RequestMapping("/updatePassword")
     public AjaxJson updatePassword(@RequestParam String oldPassword, @RequestParam String newPassword, HttpServletRequest request) {
-        return userService.updatePassword(oldPassword, newPassword, (User)request.getAttribute("user"));
+        // 从Session中获取用户信息
+        return userService.updatePassword(oldPassword, newPassword, (User)request.getSession().getAttribute("user"));
     }
 
     /**
@@ -54,4 +57,9 @@ public class UserController {
     public AjaxJson register(@RequestBody User user) {
         return userService.register(user);
     }
+
+    /**
+     * 退出登陆
+     */
+
 }

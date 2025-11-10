@@ -56,6 +56,10 @@
             <groupId>redis.clients</groupId>
             <artifactId>jedis</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+        </dependency>
         <!--        SpringSession，解决分布式session共享问题-->
         <dependency>
             <groupId>org.springframework.session</groupId>

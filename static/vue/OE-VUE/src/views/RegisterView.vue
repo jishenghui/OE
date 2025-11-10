@@ -54,6 +54,7 @@
 import { ref, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
+import { postJson } from '../utils/api'
 
 const router = useRouter()
 const registerFormRef = ref()
@@ -118,13 +119,30 @@ const handleRegister = async () => {
     // 表单验证
     await registerFormRef.value.validate()
     
-    // 模拟注册请求（实际项目中应调用API）
-    ElMessage.success('注册成功，请登录')
+    // 准备请求数据
+    const userData = {
+      username: registerForm.username,
+      password: registerForm.password, // 实际项目中可能需要前端加密
+      roleId: parseInt(registerForm.roleId),
+      realName: registerForm.realName,
+      gender: registerForm.gender || '',
+      phone: registerForm.phone || '',
+      email: registerForm.email || ''
+    }
     
-    // 注册成功后跳转到登录页
-    router.push('/login')
+    // 使用API工具类发送注册请求
+    const result = await postJson('/user/register', userData)
+    
+    if (result.code === 200) {
+      ElMessage.success('注册成功，请登录')
+      // 注册成功后跳转到登录页
+      router.push('/login')
+    } else {
+      ElMessage.error(result.msg || '注册失败，请重试')
+    }
   } catch (error) {
-    console.error('表单验证失败:', error)
+    console.error('注册请求失败:', error)
+    ElMessage.error('网络错误，请检查后端服务是否正常运行')
   }
 }
 

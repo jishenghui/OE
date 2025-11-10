@@ -55,7 +55,7 @@ public class QuestionBankController {
     public AjaxJson updataTeacherId(QuestionBank questionBank) {
         // 从线程中获取到用户信息user
         User user = UserContext.getCurrentUser();
-        if(user==null||user.getRoleId() != 1||user.getRoleId() != 2){
+        if(user==null||(user.getRoleId() != 1&&user.getRoleId() != 2)){
             return AjaxJson.getNotJur("权限不足");
         }else{
             Integer userId=user.getUserId();

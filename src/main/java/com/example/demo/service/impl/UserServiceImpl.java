@@ -9,6 +9,8 @@ import com.example.demo.utils.AjaxJson;
 import com.example.demo.utils.BCryptUtil;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+
 /**
  * <p>
  * 用户表 服务实现类
@@ -23,10 +25,12 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
     @Override
     public AjaxJson login(String username, String password, Integer roleId) {
         User user = this.getOne(new QueryWrapper<User>().eq("username", username).eq("role_id", roleId));
-        if(user == null){
+        if (user == null) {
             return AjaxJson.getError("对应用户不存在");
-        }else if (!BCryptUtil.matches(password, user.getPassword())){
+        } else if (!BCryptUtil.matches(password, user.getPassword())) {
             return AjaxJson.getError("密码错误");
+        } else if (user.getStatus() == 0) {
+            return AjaxJson.getError("用户未启用，请联系管理员");
         }
         user.setPassword("");
         return AjaxJson.getSuccessData(user);
@@ -34,10 +38,11 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
 
     @Override
     public AjaxJson updatePassword(String oldPassword, String newPassword, User user) {
-        if(!BCryptUtil.matches(oldPassword, this.getOne(new QueryWrapper<User>().eq("user_id", user.getUserId())).getPassword())){
+        if (!BCryptUtil.matches(oldPassword, this.getOne(new QueryWrapper<User>().eq("user_id", user.getUserId())).getPassword())) {
             return AjaxJson.getError("旧密码错误");
-        }else{
+        } else {
             user.setPassword(BCryptUtil.encode(newPassword));
+            user.setUpdateTime(LocalDateTime.now());
             return this.updateById(user) ? AjaxJson.getSuccess("修改成功") : AjaxJson.getError("修改失败");
         }
     }
@@ -45,12 +50,32 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
     @Override
     public AjaxJson register(User user) {
         //检验username、password、roleId、realName不能为空
-        if(user.getUsername() == null || user.getPassword() == null || user.getRoleId() == null || user.getRealName() == null){
+        if (user.getUsername() == null || user.getUsername().isEmpty() || user.getPassword() == null || user.getPassword().isEmpty() || user.getRoleId() == null || user.getRealName() == null || user.getRealName().isEmpty()) {
             return AjaxJson.getError("参数不能为空");
         }
-        if(this.getOne(new QueryWrapper<User>().eq("username", user.getUsername())) != null){
+        if (user.getRoleId() != 2 && user.getRoleId() != 3) {
+            return AjaxJson.getError("角色id错误");
+        }
+        if (this.getOne(new QueryWrapper<User>().eq("username", user.getUsername())) != null) {
             return AjaxJson.getError("用户名已存在");
         }
+
+        // 处理gender字段，确保其符合数据库枚举值要求
+        if (user.getGender() == null ||
+                (!"男".equals(user.getGender()) && !"女".equals(user.getGender()) && !"未知".equals(user.getGender()))) {
+            user.setGender("未知"); // 默认值
+        }
+        if (user.getPhone() == null) {
+            user.setPhone("");
+        }
+        if (user.getEmail() == null) {
+            user.setEmail("");
+        }
+        user.setStatus(0);
+        user.setCreateTime(LocalDateTime.now());
+        user.setUpdateTime(LocalDateTime.now());
+
+
         user.setPassword(BCryptUtil.encode(user.getPassword()));
         return this.save(user) ? AjaxJson.getSuccess("注册成功") : AjaxJson.getError("注册失败");
     }

@@ -44,10 +44,11 @@ public class ProcessInterceptor implements HandlerInterceptor {
         }
 
         //TODO 这里写死了，但是可以做一个管理员可以操作的角色权限表，来分配每个角色能够访问到什么内容，然后拦截器拦截所有，然后判断路径是否在用户权限内
-
+        User user = (User) httpServletRequest.getSession().getAttribute("user");
+        System.out.println("拦截器用户信息：" + user);
         // 对于前往/teacher的请求做鉴权，从session中获取用户信息，获取到User.roleId==1管理员权限后放行
         if (httpServletRequest.getRequestURI().startsWith("/teacher")) {
-            User user = (User) httpServletRequest.getSession().getAttribute("user");
+
             if (user != null && user.getRoleId() == 1) {
                 UserContext.setUser(user); // 将用户信息存储到线程本地变量中
                 return true;
@@ -60,7 +61,6 @@ public class ProcessInterceptor implements HandlerInterceptor {
 
         // 教师和管理员可以修改题库，题库表做二次鉴权，老师只能访问自己的题库
         if (httpServletRequest.getRequestURI().startsWith("/question-bank")) {
-            User user = (User) httpServletRequest.getSession().getAttribute("user");
             if (user != null && (user.getRoleId() == 1 || user.getRoleId() == 2)) {
                 UserContext.setUser(user); // 将用户信息存储到线程本地变量中
                 return true;
@@ -72,7 +72,6 @@ public class ProcessInterceptor implements HandlerInterceptor {
         }
 
         // 如果有用户信息，将其存储到线程本地变量中
-        User user = (User) httpServletRequest.getSession().getAttribute("user");
         if (user != null) {
             UserContext.setUser(user);
         }
