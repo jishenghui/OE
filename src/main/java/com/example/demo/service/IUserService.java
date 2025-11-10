@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import com.example.demo.entity.User;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.example.demo.utils.AjaxJson;
 
 /**
  * <p>
@@ -13,4 +14,9 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IUserService extends IService<User> {
 
+    AjaxJson login(String username, String password, Integer roleId);
+
+    AjaxJson updatePassword(String oldPassword, String newPassword, User user);
+
+    AjaxJson register(User user);
 }

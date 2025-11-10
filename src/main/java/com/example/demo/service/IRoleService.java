@@ -13,4 +13,10 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IRoleService extends IService<Role> {
 
+    Boolean isAdmin(Integer roleId);
+
+    Boolean isTeacher(Integer roleId);
+
+    Boolean isStudent(Integer roleId);
+
 }

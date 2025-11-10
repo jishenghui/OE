@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import com.example.demo.entity.Teacher;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.example.demo.utils.AjaxJson;
 
 /**
  * <p>
@@ -13,4 +14,9 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface ITeacherService extends IService<Teacher> {
 
+    AjaxJson deleteByTeacherNo(String teacherNo);
+
+    Teacher listByTeacherNo(String teacherNo);
+
+    Teacher getByUserId(Integer userId);
 }

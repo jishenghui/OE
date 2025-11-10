@@ -1,8 +1,12 @@
 package com.example.demo.controller;
 
 
+import com.example.demo.entity.StudentAnswer;
+import com.example.demo.service.IStudentAnswerService;
+import com.example.demo.utils.AjaxJson;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
-
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -16,5 +20,32 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/student-answer")
 public class StudentAnswerController {
-
+    
+    @Autowired
+    private IStudentAnswerService studentAnswerService;
+    
+    @RequestMapping("/add")
+    public AjaxJson add(StudentAnswer studentAnswer) {
+        return studentAnswerService.save(studentAnswer) ? AjaxJson.getSuccess("添加成功") : AjaxJson.getError("添加失败");
+    }
+    
+    @RequestMapping("/delete")
+    public AjaxJson delete(@RequestParam Integer id) {
+        return studentAnswerService.removeById(id) ? AjaxJson.getSuccess("删除成功") : AjaxJson.getError("删除失败");
+    }
+    
+    @RequestMapping("/update")
+    public AjaxJson update(StudentAnswer studentAnswer) {
+        return studentAnswerService.updateById(studentAnswer) ? AjaxJson.getSuccess("修改成功") : AjaxJson.getError("修改失败");
+    }
+    
+    @RequestMapping("/query")
+    public AjaxJson query() {
+        return AjaxJson.getPageData(studentAnswerService.count(), studentAnswerService.list());
+    }
+    
+    @RequestMapping("/query/id")
+    public AjaxJson query(@RequestParam Integer id) {
+        return AjaxJson.getSuccessData(studentAnswerService.getById(id));
+    }
 }

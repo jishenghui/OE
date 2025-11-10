@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import com.example.demo.entity.QuestionBank;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.example.demo.utils.AjaxJson;
 
 /**
  * <p>
@@ -13,4 +14,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IQuestionBankService extends IService<QuestionBank> {
 
+    AjaxJson updataTeacherId(QuestionBank questionBank, Integer userId);
 }

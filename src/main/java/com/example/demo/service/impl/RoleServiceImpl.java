@@ -17,4 +17,18 @@ import org.springframework.stereotype.Service;
 @Service
 public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IRoleService {
 
+    @Override
+    public Boolean isAdmin(Integer roleId) {
+        return null;
+    }
+
+    @Override
+    public Boolean isTeacher(Integer roleId) {
+        return null;
+    }
+
+    @Override
+    public Boolean isStudent(Integer roleId) {
+        return null;
+    }
 }

@@ -13,6 +13,21 @@ spring:
       max-lifetime: 1200000
       maximum-pool-size: 20
       minimum-idle: 5
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: root
+      jedis:
+        pool:
+          max-active: 8
+          max-wait: -1
+          max-idle: 8
+          min-idle: 0
+  session:
+    store-type: redis
+
+
 
 # MyBatis-Plus配置
 mybatis-plus:
@@ -36,6 +51,5 @@ mybatis-plus:
   # entity包配置
   type-aliases-package: com.example.demo.entity
 
-# 启动端口：
 server:
-    port: 13400
+  port: 13400
