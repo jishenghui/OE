@@ -1,7 +1,7 @@
 <template>
   <div class="fullscreen-container">
     <div class="content-wrapper">
-      <el-card class="login-card">
+      <el-card class="login-card" width="400px">
       <template #header>
         <div class="login-title">在线考试系统</div>
       </template>

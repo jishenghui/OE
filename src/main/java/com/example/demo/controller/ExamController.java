@@ -4,6 +4,7 @@ package com.example.demo.controller;
 import com.example.demo.entity.Exam;
 import com.example.demo.service.IExamService;
 import com.example.demo.utils.AjaxJson;
+import com.example.demo.vo.examAddVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -44,9 +45,26 @@ public class ExamController {
     public AjaxJson query() {
         return AjaxJson.getPageData(examService.count(), examService.list());
     }
-    
+
+    @RequestMapping("/query/teacherId")
+    public AjaxJson queryByTeacherId(@RequestParam Integer teacherId) {
+        return examService.getByTeacherId(teacherId);
+//        return AjaxJson.getPageData(examService.count(), examService.list());
+    }
+
+
     @RequestMapping("/query/id")
     public AjaxJson query(@RequestParam Integer id) {
         return AjaxJson.getSuccessData(examService.getById(id));
+    }
+
+    @RequestMapping("/updata/teacher")
+    public AjaxJson updataTeacher(@RequestBody examAddVo examAddVo) {
+        return examService.saveByExamAddVo(examAddVo);
+    }
+
+    @RequestMapping("/add/teacher")
+    public AjaxJson addTeacher(@RequestBody examAddVo examAddVo) {
+        return examService.saveByExamAddVo(examAddVo);
     }
 }

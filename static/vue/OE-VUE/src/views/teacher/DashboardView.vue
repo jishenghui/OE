@@ -43,7 +43,7 @@
                 <span>考试管理</span>
               </template>
               <el-menu-item index="/teacher/exam/list">考试列表</el-menu-item>
-              <el-menu-item index="/teacher/exam/create">创建考试</el-menu-item>
+              <el-menu-item index="/teacher/exam/add">创建考试</el-menu-item>
             </el-sub-menu>
             <el-sub-menu index="3">
               <template #title>

@@ -8,13 +8,11 @@ import com.example.demo.entity.User;
 import com.example.demo.service.ITeacherService;
 import com.example.demo.service.IUserService;
 import com.example.demo.utils.AjaxJson;
+import com.example.demo.utils.UserContext;
 import com.example.demo.vo.teacherAddVo;
 import com.example.demo.vo.teacherSelectVo;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -36,6 +34,17 @@ public class TeacherController {
 
     @Autowired
     IUserService userService;
+
+    @GetMapping("/get/my")
+    public AjaxJson getMy() {
+        User user = UserContext.getCurrentUser();
+        Teacher teacher = teacherService.getOne(new QueryWrapper<Teacher>().eq("user_id", user.getUserId()));
+
+        if (teacher == null) {
+            return AjaxJson.getError("用户不存在");
+        }
+        return AjaxJson.getSuccessData(teacher.getTeacherId());
+    }
 
     /**
      * 管理员对所有教师的增删改查

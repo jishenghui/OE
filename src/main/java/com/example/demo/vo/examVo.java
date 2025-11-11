@@ -23,20 +23,16 @@ public class examVo {
     @TableId(value = "exam_id", type = IdType.AUTO)
     private Integer examId;
 
-    /**
-     * 创建教师ID（关联teacher表）
-     */
-    private Integer teacherId;
-
-    /**
-     * 所属课程ID（关联course表）
-     */
-    private Integer courseId;
 
     /**
      * 考试名称
      */
     private String examName;
+    /**
+     * 所属课程ID（关联course表）
+     */
+    private Integer courseId;
+    private String courseName;
 
     /**
      * 开始时间
@@ -81,10 +77,6 @@ public class examVo {
          * 该题目在本次考试中的分值
          */
         private BigDecimal score;
-        /**
-         * 所属课程ID（关联course表）
-         */
-        private Integer courseId;
 
         /**
          * 题型ID（关联question_type表）

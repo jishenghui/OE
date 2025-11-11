@@ -49,7 +49,7 @@ public class ProcessInterceptor implements HandlerInterceptor {
         // 对于前往/teacher的请求做鉴权，从session中获取用户信息，获取到User.roleId==1管理员权限后放行
         if (httpServletRequest.getRequestURI().startsWith("/teacher")) {
 
-            if (user != null && user.getRoleId() == 1) {
+            if (user != null && (user.getRoleId() == 1 || user.getRoleId() == 2)) {
                 UserContext.setUser(user); // 将用户信息存储到线程本地变量中
                 return true;
             } else {

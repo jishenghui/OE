@@ -153,9 +153,15 @@ const router = createRouter({
           component: () => import('../views/teacher/ExamListView.vue')
         },
         {
-          path: 'exam/create',
-          name: 'createExam',
-          component: () => import('../views/teacher/CreateExamView.vue')
+          path: 'exam/add',
+          name: 'addExam',
+          component: () => import('../views/teacher/AddExamView.vue')
+        },
+        {
+          path: 'exam/edit/:id',
+          name: 'editExam',
+          component: () => import('../views/teacher/EditExamView.vue'),
+          props: true
         },
         {
           path: 'change-password',
