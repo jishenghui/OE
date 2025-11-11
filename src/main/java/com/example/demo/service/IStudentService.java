@@ -2,6 +2,11 @@ package com.example.demo.service;
 
 import com.example.demo.entity.Student;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.example.demo.utils.AjaxJson;
+import com.example.demo.vo.studentAddVo;
+import com.example.demo.vo.studentSelectVo;
+
+import java.util.List;
 
 /**
  * <p>
@@ -13,4 +18,9 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IStudentService extends IService<Student> {
 
+    List<studentSelectVo> queryList();
+
+    studentSelectVo queryById(Integer id);
+
+//    AjaxJson add(studentAddVo student,Integer userId);
 }

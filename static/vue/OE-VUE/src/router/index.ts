@@ -1,5 +1,18 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+// 创建布局组件
+const AdminLayout = {
+  template: '<router-view />'
+}
+
+const TeacherLayout = {
+  template: '<router-view />'
+}
+
+const StudentLayout = {
+  template: '<router-view />'
+}
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -37,6 +50,7 @@ const router = createRouter({
     {
       path: '/admin',
       redirect: '/admin/dashboard',
+      component: AdminLayout,
       children: [
         {
           path: 'dashboard',
@@ -64,9 +78,46 @@ const router = createRouter({
           component: () => import('../views/admin/AddStudentView.vue')
         },
         {
+          path: 'user/list',
+          name: 'userList',
+          component: () => import('../views/admin/UserListView.vue')
+        },
+        {
+          path: 'user/add',
+          name: 'addUser',
+          component: () => import('../views/admin/AddUserView.vue')
+        },
+        {
+          path: 'user/edit',
+          name: 'editUser',
+          component: () => import('../views/admin/EditUserView.vue')
+        },
+        {
           path: 'change-password',
           name: 'adminChangePassword',
           component: () => import('../views/admin/ChangePasswordView.vue')
+        },
+        // 课程管理路由
+        {
+          path: 'course/list',
+          name: 'courseList',
+          component: () => import('../views/admin/CourseListView.vue')
+        },
+        {
+          path: 'course/add',
+          name: 'addCourse',
+          component: () => import('../views/admin/AddCourseView.vue')
+        },
+        // 班级管理路由
+        {
+          path: 'class/list',
+          name: 'classList',
+          component: () => import('../views/admin/ClassListView.vue')
+        },
+        {
+          path: 'class/add',
+          name: 'addClass',
+          component: () => import('../views/admin/AddClassView.vue')
         }
       ]
     },
@@ -74,6 +125,7 @@ const router = createRouter({
     {
       path: '/teacher',
       redirect: '/teacher/dashboard',
+      component: TeacherLayout,
       children: [
         {
           path: 'dashboard',
@@ -91,6 +143,11 @@ const router = createRouter({
           component: () => import('../views/teacher/AddQuestionView.vue')
         },
         {
+          path: 'question/edit',
+          name: 'editQuestion',
+          component: () => import('../views/teacher/EditQuestionView.vue')
+        },
+        {
           path: 'exam/list',
           name: 'examList',
           component: () => import('../views/teacher/ExamListView.vue')
@@ -99,6 +156,11 @@ const router = createRouter({
           path: 'exam/create',
           name: 'createExam',
           component: () => import('../views/teacher/CreateExamView.vue')
+        },
+        {
+          path: 'change-password',
+          name: 'teacherChangePassword',
+          component: () => import('../views/admin/ChangePasswordView.vue')
         }
       ]
     },
@@ -106,6 +168,7 @@ const router = createRouter({
     {
       path: '/student',
       redirect: '/student/dashboard',
+      component: StudentLayout,
       children: [
         {
           path: 'dashboard',
@@ -126,6 +189,11 @@ const router = createRouter({
           path: 'course/selection',
           name: 'courseSelect',
           component: () => import('../views/student/CourseSelectView.vue')
+        },
+        {
+          path: 'change-password',
+          name: 'studentChangePassword',
+          component: () => import('../views/admin/ChangePasswordView.vue')
         }
       ]
     }
@@ -134,37 +202,7 @@ const router = createRouter({
 
 // 全局路由守卫
 router.beforeEach((to, from, next) => {
-  // 允许访问测试页面
-  if (to.path === '/test') {
-    next()
-    return
-  }
-  
-  const userInfo = localStorage.getItem('userInfo')
-  
-  // 如果访问登录页或注册页，直接放行
-  if (to.path === '/login' || to.path === '/register') {
-    next()
-    return
-  }
-  
-  // 如果没有用户信息，重定向到登录页
-  if (!userInfo) {
-    next('/login')
-    return
-  }
-  
-  // 检查用户角色是否有权限访问当前路由
-  const { roleId } = JSON.parse(userInfo)
-  if (to.path.includes('/admin') && roleId !== '1') {
-    next('/login')
-  } else if (to.path.includes('/teacher') && roleId !== '2') {
-    next('/login')
-  } else if (to.path.includes('/student') && roleId !== '3') {
-    next('/login')
-  } else {
-    next()
-  }
+  next()
 })
 
 export default router

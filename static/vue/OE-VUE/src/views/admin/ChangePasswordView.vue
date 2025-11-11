@@ -31,6 +31,7 @@
 import { ref, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
+import { postForm } from '../../utils/api'
 
 const router = useRouter()
 const passwordFormRef = ref()
@@ -69,17 +70,28 @@ const handleSubmit = async () => {
     // 表单验证
     await passwordFormRef.value.validate()
     
-    // 模拟密码修改请求（实际项目中应调用API）
-    if (passwordForm.oldPassword === 'admin123') {
+    // 设置提交状态（可选）
+    const submitting = true
+    
+    // 调用后端API修改密码
+    const result = await postForm('/user/updatePassword', {
+      oldPassword: passwordForm.oldPassword,
+      newPassword: passwordForm.newPassword
+    })
+    
+    if (result.code === 200) {
       ElMessage.success('密码修改成功，请重新登录')
       // 清除用户信息并跳转到登录页
       localStorage.removeItem('userInfo')
       router.push('/login')
     } else {
-      ElMessage.error('旧密码不正确')
+      ElMessage.error(result.msg || '密码修改失败')
     }
-  } catch (error) {
-    console.error('表单验证失败:', error)
+  } catch (error: any) {
+    if (error !== false) { // 如果不是表单验证失败
+      console.error('修改密码失败:', error)
+      ElMessage.error('网络错误或旧密码不正确')
+    }
   }
 }
 

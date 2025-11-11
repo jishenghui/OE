@@ -24,7 +24,17 @@
       </el-header>
       <el-container>
         <el-aside width="200px" class="sidebar">
-          <el-menu :default-openeds="['1', '2', '3', '4', '5']" router>
+          <el-menu :default-openeds="['0', '1', '2', '3', '4', '5']" router>
+            <el-sub-menu index="0">
+              <template #title>
+                <el-icon>
+                  <Avatar />
+                </el-icon>
+                <span>用户管理</span>
+              </template>
+              <el-menu-item index="/admin/user/list">用户列表</el-menu-item>
+              <el-menu-item index="/admin/user/add">添加用户</el-menu-item>
+            </el-sub-menu>
             <el-sub-menu index="1">
               <template #title>
                 <el-icon>
@@ -38,7 +48,7 @@
             <el-sub-menu index="2">
               <template #title>
                 <el-icon>
-                  <Users />
+                  <UserFilled />
                 </el-icon>
                 <span>学生管理</span>
               </template>
@@ -138,7 +148,8 @@
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
-import { User, Document, OfficeBuilding, Setting, ArrowDown } from '@element-plus/icons-vue'
+import { User, Document, OfficeBuilding, Setting, ArrowDown, Avatar, UserFilled } from '@element-plus/icons-vue'
+import { get } from '../../utils/api'
 
 const router = useRouter()
 
@@ -155,16 +166,29 @@ onMounted(() => {
   }
 })
 
-const handleLogout = () => {
-  // 清除本地存储的用户信息
-  localStorage.removeItem('userInfo')
-  // 跳转到登录页面
-  router.push('/login')
-  ElMessage.success('退出登录成功')
+const handleLogout = async () => {
+  try {
+    // 调用后端登出接口，带上cookie
+    await get('/user/logout')
+    
+    // 清除本地存储的用户信息
+    localStorage.removeItem('user')
+    
+    // 跳转到登录页面
+    router.push('/login')
+    
+    ElMessage.success('退出登录成功')
+  } catch (error) {
+    console.error('退出登录失败:', error)
+    // 即使后端调用失败，也要清除本地状态并跳转
+    localStorage.removeItem('user')
+    router.push('/login')
+    ElMessage.success('退出登录成功')
+  }
 }
 
 const handleChangePassword = () => {
-  router.push('/admin/changePassword')
+  router.push('/admin/change-password')
 }
 </script>
 

@@ -5,6 +5,7 @@ import com.example.demo.entity.StudentExam;
 import com.example.demo.service.IStudentExamService;
 import com.example.demo.utils.AjaxJson;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -25,7 +26,7 @@ public class StudentExamController {
     private IStudentExamService studentExamService;
     
     @RequestMapping("/add")
-    public AjaxJson add(StudentExam studentExam) {
+    public AjaxJson add(@RequestBody StudentExam studentExam) {
         return studentExamService.save(studentExam) ? AjaxJson.getSuccess("添加成功") : AjaxJson.getError("添加失败");
     }
     
@@ -35,7 +36,7 @@ public class StudentExamController {
     }
     
     @RequestMapping("/update")
-    public AjaxJson update(StudentExam studentExam) {
+    public AjaxJson update(@RequestBody StudentExam studentExam) {
         return studentExamService.updateById(studentExam) ? AjaxJson.getSuccess("修改成功") : AjaxJson.getError("修改失败");
     }
     

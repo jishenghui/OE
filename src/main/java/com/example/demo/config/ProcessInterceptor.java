@@ -31,7 +31,7 @@ public class ProcessInterceptor implements HandlerInterceptor {
         // 设置允许跨域访问的域名，*表示接受任意域名的请求
         httpServletResponse.setHeader("Access-Control-Allow-Origin", "*");
         // 设置允许的请求头字段
-        httpServletResponse.setHeader("Access-Control-Allow-Headers", "Content-Type,Content-Length, Authorization, Accept,X-Requested-With");
+        httpServletResponse.setHeader("Access-Control-Allow-Headers", "*");
         // 设置允许的请求方法
         httpServletResponse.setHeader("Access-Control-Allow-Methods", "PUT,POST,GET,DELETE,OPTIONS");
 

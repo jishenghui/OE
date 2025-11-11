@@ -2,6 +2,9 @@ package com.example.demo.service;
 
 import com.example.demo.entity.Course;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.example.demo.vo.courseSelectVo;
+
+import java.util.List;
 
 /**
  * <p>
@@ -13,4 +16,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface ICourseService extends IService<Course> {
 
+    List<courseSelectVo> queryE();
 }

@@ -5,6 +5,7 @@ import com.example.demo.entity.CourseAllocation;
 import com.example.demo.service.ICourseAllocationService;
 import com.example.demo.utils.AjaxJson;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -25,7 +26,7 @@ public class CourseAllocationController {
     private ICourseAllocationService courseAllocationService;
     
     @RequestMapping("/add")
-    public AjaxJson add(CourseAllocation courseAllocation) {
+    public AjaxJson add(@RequestBody CourseAllocation courseAllocation) {
         return courseAllocationService.save(courseAllocation) ? AjaxJson.getSuccess("添加成功") : AjaxJson.getError("添加失败");
     }
     
@@ -35,7 +36,7 @@ public class CourseAllocationController {
     }
     
     @RequestMapping("/update")
-    public AjaxJson update(CourseAllocation courseAllocation) {
+    public AjaxJson update(@RequestBody CourseAllocation courseAllocation) {
         return courseAllocationService.updateById(courseAllocation) ? AjaxJson.getSuccess("修改成功") : AjaxJson.getError("修改失败");
     }
     

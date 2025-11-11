@@ -5,6 +5,7 @@ import com.example.demo.entity.QuestionType;
 import com.example.demo.service.IQuestionTypeService;
 import com.example.demo.utils.AjaxJson;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -25,7 +26,7 @@ public class QuestionTypeController {
     private IQuestionTypeService questionTypeService;
     
     @RequestMapping("/add")
-    public AjaxJson add(QuestionType questionType) {
+    public AjaxJson add(@RequestBody QuestionType questionType) {
         return questionTypeService.save(questionType) ? AjaxJson.getSuccess("添加成功") : AjaxJson.getError("添加失败");
     }
     
@@ -35,7 +36,7 @@ public class QuestionTypeController {
     }
     
     @RequestMapping("/update")
-    public AjaxJson update(QuestionType questionType) {
+    public AjaxJson update(@RequestBody QuestionType questionType) {
         return questionTypeService.updateById(questionType) ? AjaxJson.getSuccess("修改成功") : AjaxJson.getError("修改失败");
     }
     

@@ -13,8 +13,9 @@ public class WebConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration corsConfiguration = new CorsConfiguration();
-        // 允许所有来源 - 实际项目中应该指定具体的域名
-        corsConfiguration.addAllowedOriginPattern("*");
+        // 允许具体来源而不是使用通配符"*"，当允许凭证时不能使用"*"
+        corsConfiguration.addAllowedOriginPattern("http://localhost:*");
+        corsConfiguration.addAllowedOriginPattern("http://127.0.0.1:*");
         // 允许携带凭证（如 Cookie）
         corsConfiguration.setAllowCredentials(true);
         // 允许所有请求头

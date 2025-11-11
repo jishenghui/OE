@@ -2,173 +2,390 @@
   <div class="fullscreen-container">
     <div class="content-wrapper">
       <el-card class="add-question-card">
-      <template #header>
-        <div class="card-header">
-          <span>添加题目</span>
-        </div>
-      </template>
-      <el-form :model="questionForm" :rules="rules" ref="questionFormRef" label-width="120px">
-        <el-form-item label="所属课程" prop="courseId">
-          <el-select v-model="questionForm.courseId" placeholder="请选择课程">
-            <el-option label="高等数学" value="1"></el-option>
-            <el-option label="线性代数" value="2"></el-option>
-            <el-option label="概率论" value="3"></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="题目类型" prop="questionType">
-          <el-select v-model="questionForm.questionType" placeholder="请选择题型">
-            <el-option label="单选题" value="1"></el-option>
-            <el-option label="多选题" value="2"></el-option>
-            <el-option label="判断题" value="3"></el-option>
-            <el-option label="简答题" value="4"></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="题目内容" prop="questionContent">
-          <el-input v-model="questionForm.questionContent" type="textarea" :rows="4" placeholder="请输入题目内容" />
-        </el-form-item>
-        <el-form-item v-if="questionForm.questionType !== '4'" label="选项A" prop="optionA">
-          <el-input v-model="questionForm.optionA" placeholder="请输入选项A" />
-        </el-form-item>
-        <el-form-item v-if="questionForm.questionType !== '4'" label="选项B" prop="optionB">
-          <el-input v-model="questionForm.optionB" placeholder="请输入选项B" />
-        </el-form-item>
-        <el-form-item v-if="questionForm.questionType === '1' || questionForm.questionType === '2'" label="选项C"
-          prop="optionC">
-          <el-input v-model="questionForm.optionC" placeholder="请输入选项C" />
-        </el-form-item>
-        <el-form-item v-if="questionForm.questionType === '1' || questionForm.questionType === '2'" label="选项D"
-          prop="optionD">
-          <el-input v-model="questionForm.optionD" placeholder="请输入选项D" />
-        </el-form-item>
-        <el-form-item v-if="questionForm.questionType === '3'" label="正确答案" prop="answer">
-          <el-radio-group v-model="questionForm.answer">
-            <el-radio label="对">对</el-radio>
-            <el-radio label="错">错</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item v-else-if="questionForm.questionType === '1'" label="正确答案" prop="answer">
-          <el-select v-model="questionForm.answer" placeholder="请选择正确答案">
-            <el-option label="A" value="A"></el-option>
-            <el-option label="B" value="B"></el-option>
-            <el-option label="C" value="C"></el-option>
-            <el-option label="D" value="D"></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item v-else-if="questionForm.questionType === '2'" label="正确答案" prop="answer">
-          <el-select v-model="questionForm.answer" multiple placeholder="请选择正确答案">
-            <el-option label="A" value="A"></el-option>
-            <el-option label="B" value="B"></el-option>
-            <el-option label="C" value="C"></el-option>
-            <el-option label="D" value="D"></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item v-if="questionForm.questionType === '4'" label="参考答案" prop="referenceAnswer">
-          <el-input v-model="questionForm.referenceAnswer" type="textarea" :rows="6" placeholder="请输入参考答案" />
-        </el-form-item>
-        <el-form-item label="分值" prop="score">
-          <el-input-number v-model="questionForm.score" :min="1" :max="100" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="难度" prop="difficulty">
-          <el-rate v-model="questionForm.difficulty" :texts="['简单', '中等', '困难']" />
-        </el-form-item>
-        <el-form-item label="解析" prop="analysis">
-          <el-input v-model="questionForm.analysis" type="textarea" :rows="4" placeholder="请输入解析" />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSubmit">提交</el-button>
-          <el-button @click="handleCancel">取消</el-button>
-        </el-form-item>
-      </el-form>
+        <template #header>
+          <div class="card-header">
+            <span>添加题目</span>
+          </div>
+        </template>
+        
+        <el-form
+          ref="questionFormRef"
+          :model="questionForm"
+          :rules="rules"
+          label-width="100px"
+          class="question-form"
+        >
+          <!-- 所属课程 -->
+          <el-form-item label="所属课程" prop="courseId">
+            <el-select v-model="questionForm.courseId" placeholder="请选择课程" style="width: 240px;">
+              <el-option
+                v-for="course in courseList"
+                :key="course.courseId"
+                :label="course.courseName"
+                :value="course.courseId"
+              >
+              </el-option>
+            </el-select>
+          </el-form-item>
+
+          <!-- 题型 -->
+          <el-form-item label="题型" prop="typeId">
+            <el-select
+              v-model="questionForm.typeId"
+              placeholder="请选择题型"
+              style="width: 240px;"
+              @change="handleTypeChange"
+            >
+              <el-option
+                v-for="type in questionTypeList"
+                :key="type.typeId"
+                :label="type.typeName"
+                :value="type.typeId"
+              >
+              </el-option>
+            </el-select>
+          </el-form-item>
+
+          <!-- 题目内容 -->
+          <el-form-item label="题目内容" prop="questionContent">
+            <el-input
+              v-model="questionForm.questionContent"
+              type="textarea"
+              :rows="4"
+              placeholder="请输入题目内容"
+            ></el-input>
+          </el-form-item>
+
+          <!-- 选项输入区域（仅单选题和多选题显示） -->
+          <template v-if="showOptions">
+            <el-form-item label="选项A" prop="optionA" v-if="questionForm.typeId !== 3">
+              <el-input
+                v-model="questionForm.optionA"
+                placeholder="请输入选项A"
+                style="width: 400px;"
+              ></el-input>
+            </el-form-item>
+
+            <el-form-item label="选项B" prop="optionB" v-if="questionForm.typeId !== 3">
+              <el-input
+                v-model="questionForm.optionB"
+                placeholder="请输入选项B"
+                style="width: 400px;"
+              ></el-input>
+            </el-form-item>
+
+            <el-form-item label="选项C" prop="optionC" v-if="questionForm.typeId !== 3">
+              <el-input
+                v-model="questionForm.optionC"
+                placeholder="请输入选项C"
+                style="width: 400px;"
+              ></el-input>
+            </el-form-item>
+
+            <el-form-item label="选项D" prop="optionD" v-if="questionForm.typeId !== 3">
+              <el-input
+                v-model="questionForm.optionD"
+                placeholder="请输入选项D"
+                style="width: 400px;"
+              ></el-input>
+            </el-form-item>
+          </template>
+
+          <!-- 判断题特殊处理 -->
+          <template v-if="questionForm.typeId === 3">
+            <el-form-item label="正确答案" prop="correctAnswer">
+              <el-radio-group v-model="questionForm.correctAnswer">
+                <el-radio label="A">对</el-radio>
+                <el-radio label="B">错</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </template>
+
+          <!-- 非判断题的正确答案 -->
+          <el-form-item label="正确答案" prop="correctAnswer" v-if="questionForm.typeId !== 3">
+            <el-input
+              v-model="questionForm.correctAnswer"
+              placeholder="请输入正确答案（如：A、B、AB等）"
+              style="width: 240px;"
+            ></el-input>
+            <div class="answer-hint">
+              <el-tag size="small" type="info">提示：单选题请输入单个字母，多选题请输入多个字母（如AB）</el-tag>
+            </div>
+          </el-form-item>
+
+          <!-- 题目分值 -->
+          <el-form-item label="题目分值" prop="score">
+            <el-input-number
+              v-model.number="questionForm.score"
+              :min="0.5"
+              :max="100"
+              :step="0.5"
+              style="width: 240px;"
+              placeholder="请输入分值"
+            ></el-input-number>
+          </el-form-item>
+
+          <!-- 难度等级 -->
+          <el-form-item label="难度等级" prop="difficulty">
+            <el-select v-model="questionForm.difficulty" placeholder="请选择难度等级" style="width: 240px;">
+              <el-option label="简单" value="简单"></el-option>
+              <el-option label="中等" value="中等"></el-option>
+              <el-option label="困难" value="困难"></el-option>
+            </el-select>
+          </el-form-item>
+
+          <!-- 操作按钮 -->
+          <el-form-item>
+            <div class="form-actions">
+              <el-button type="primary" @click="handleSubmit">提交</el-button>
+              <el-button @click="handleReset">重置</el-button>
+              <el-button @click="handleCancel">取消</el-button>
+            </div>
+          </el-form-item>
+        </el-form>
       </el-card>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
+import { get, postJson } from '@/utils/api'
+import { useRouter } from 'vue-router'
 
 const router = useRouter()
-const questionFormRef = ref()
 
+// 表单引用
+const questionFormRef = ref<FormInstance>()
+
+// 课程列表
+const courseList = ref<any[]>([])
+
+// 题型列表
+const questionTypeList = ref<any[]>([])
+
+// 题目表单数据
 const questionForm = reactive({
-  courseId: '',
-  questionType: '',
+  courseId: null as number | null,
+  typeId: null as number | null,
   questionContent: '',
   optionA: '',
   optionB: '',
   optionC: '',
   optionD: '',
-  answer: '',
-  referenceAnswer: '',
-  score: 5,
-  difficulty: 2, // 1-简单, 2-中等, 3-困难
-  analysis: ''
+  correctAnswer: '',
+  score: 0,
+  difficulty: ''
 })
 
-// 定义规则类型
-interface FormRules {
-  [key: string]: Array<{
-    required: boolean;
-    message: string;
-    trigger: string;
-  }>;
-}
+// 是否显示选项（根据题型判断）
+const showOptions = computed(() => {
+  return questionForm.typeId !== null && questionForm.typeId !== undefined
+})
 
-// 根据题型动态生成验证规则
-const rules = computed(() => {
-  const baseRules: FormRules = {
-    courseId: [
-      { required: true, message: '请选择所属课程', trigger: 'change' }
-    ],
-    questionType: [
-      { required: true, message: '请选择题型', trigger: 'change' }
-    ],
-    questionContent: [
-      { required: true, message: '请输入题目内容', trigger: 'blur' }
-    ],
-    score: [
-      { required: true, message: '请输入分值', trigger: 'blur' }
-    ],
-    difficulty: [
-      { required: true, message: '请选择难度', trigger: 'change' }
-    ]
-  };
-
-  // 根据不同题型添加不同的验证规则
-  if (questionForm.questionType !== '4') {
-    baseRules.optionA = [{ required: true, message: '请输入选项A', trigger: 'blur' }];
-    baseRules.optionB = [{ required: true, message: '请输入选项B', trigger: 'blur' }];
-    if (questionForm.questionType === '1' || questionForm.questionType === '2') {
-      baseRules.optionC = [{ required: true, message: '请输入选项C', trigger: 'blur' }];
-      baseRules.optionD = [{ required: true, message: '请输入选项D', trigger: 'blur' }];
+// 表单验证规则
+const rules = reactive<FormRules>({
+  courseId: [
+    { required: true, message: '请选择课程', trigger: 'change' }
+  ],
+  typeId: [
+    { required: true, message: '请选择题型', trigger: 'change' }
+  ],
+  questionContent: [
+    { required: true, message: '请输入题目内容', trigger: 'blur' },
+    { min: 5, max: 500, message: '题目内容长度在 5 到 500 个字符', trigger: 'blur' }
+  ],
+  optionA: [
+    { 
+      validator: (rule, value, callback) => {
+        if ((questionForm.typeId === 1 || questionForm.typeId === 2) && !value) {
+          callback(new Error('请输入选项A'))
+        } else {
+          callback()
+        }
+      }, 
+      trigger: 'blur' 
+    },
+    { min: 1, max: 200, message: '选项A长度在 1 到 200 个字符', trigger: 'blur' }
+  ],
+  optionB: [
+    { 
+      validator: (rule, value, callback) => {
+        if ((questionForm.typeId === 1 || questionForm.typeId === 2) && !value) {
+          callback(new Error('请输入选项B'))
+        } else {
+          callback()
+        }
+      }, 
+      trigger: 'blur' 
+    },
+    { min: 1, max: 200, message: '选项B长度在 1 到 200 个字符', trigger: 'blur' }
+  ],
+  optionC: [
+    { required: false },
+    { min: 1, max: 200, message: '选项C长度在 1 到 200 个字符', trigger: 'blur' }
+  ],
+  optionD: [
+    { required: false },
+    { min: 1, max: 200, message: '选项D长度在 1 到 200 个字符', trigger: 'blur' }
+  ],
+  correctAnswer: [
+    { required: true, message: '请输入正确答案', trigger: 'blur' },
+    {
+      validator: (rule, value, callback) => {
+        if (!value) {
+          callback(new Error('请输入正确答案'))
+        } else if (questionForm.typeId === 1) {
+          // 单选题验证：只能是A/B/C/D中的一个
+          if (!/^[ABCD]$/.test(value)) {
+            callback(new Error('单选题答案只能是A、B、C、D中的一个'))
+          } else {
+            callback()
+          }
+        } else if (questionForm.typeId === 2) {
+          // 多选题验证：只能包含A/B/C/D，并且不重复
+          if (!/^[ABCD]+$/.test(value)) {
+            callback(new Error('多选题答案只能包含A、B、C、D'))
+          } else {
+            // 检查是否有重复字符
+            const uniqueChars = [...new Set(value.split(''))]
+            if (uniqueChars.length !== value.length) {
+              callback(new Error('多选题答案不能有重复字符'))
+            } else {
+              callback()
+            }
+          }
+        } else if (questionForm.typeId === 3) {
+          // 判断题验证：只能是A或B
+          if (!/^[AB]$/.test(value)) {
+            callback(new Error('判断题答案只能是A(对)或B(错)'))
+          } else {
+            callback()
+          }
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur'
     }
-    baseRules.answer = [{ required: true, message: '请选择正确答案', trigger: 'change' }];
-  } else {
-    baseRules.referenceAnswer = [{ required: true, message: '请输入参考答案', trigger: 'blur' }];
-  }
-
-  return baseRules
+  ],
+  score: [
+    { required: true, message: '请输入题目分值', trigger: 'blur' },
+    { type: 'number', min: 0.5, max: 100, message: '分值在 0.5 到 100 之间', trigger: 'blur' }
+  ],
+  difficulty: [
+    { required: true, message: '请选择难度等级', trigger: 'change' }
+  ]
 })
 
-const handleSubmit = async () => {
+// 获取题型列表
+const fetchQuestionTypes = async () => {
   try {
-    // 表单验证
-    await questionFormRef.value.validate()
-
-    // 模拟添加题目请求（实际项目中应调用API）
-    ElMessage.success('题目添加成功')
-    // 跳转回题目列表页面
-    router.push('/teacher/question/list')
+    const response = await get('/question-type/query')
+    if (response.code === 200) {
+      questionTypeList.value = response.data || []
+    } else {
+      ElMessage.error(response.msg || '获取题型列表失败')
+    }
   } catch (error) {
-    console.error('表单验证失败:', error)
+    console.error('获取题型列表异常:', error)
+    ElMessage.error('网络错误，请稍后重试')
   }
 }
 
-const handleCancel = () => {
-  router.back()
+// 获取课程列表
+const fetchCourses = async () => {
+  try {
+    const response = await get('/course/query/all')
+    if (response.code === 200) {
+      courseList.value = response.data || []
+    } else {
+      ElMessage.error(response.msg || '获取课程列表失败')
+    }
+  } catch (error) {
+    console.error('获取课程列表异常:', error)
+    ElMessage.error('网络错误，请稍后重试')
+  }
 }
+
+// 题型变化时重置相关字段
+const handleTypeChange = () => {
+  // 重置选项和答案
+  questionForm.optionA = ''
+  questionForm.optionB = ''
+  questionForm.optionC = ''
+  questionForm.optionD = ''
+  questionForm.correctAnswer = ''
+}
+
+// 提交表单
+const handleSubmit = async () => {
+  if (!questionFormRef.value) return
+  
+  try {
+    await questionFormRef.value.validate()
+    
+    // 准备提交数据
+    const submitData = {
+      courseId: questionForm.courseId,
+      typeId: questionForm.typeId,
+      questionContent: questionForm.questionContent,
+      optionA: questionForm.optionA,
+      optionB: questionForm.optionB,
+      optionC: questionForm.optionC,
+      optionD: questionForm.optionD,
+      correctAnswer: questionForm.correctAnswer,
+      score: questionForm.score,
+      difficulty: questionForm.difficulty
+    }
+    
+    // 发送请求（使用JSON格式）
+    const response = await postJson('/question-bank/add', submitData)
+    
+    if (response.code === 200) {
+      ElMessage.success('题目添加成功')
+      // 重置表单并返回列表页
+      handleReset()
+      router.push('/teacher/question/list')
+    } else {
+      ElMessage.error(response.msg || '题目添加失败')
+    }
+  } catch (error) {
+    console.error('提交表单异常:', error)
+    ElMessage.error('操作失败，请稍后重试')
+  }
+}
+
+// 重置表单
+const handleReset = () => {
+  if (questionFormRef.value) {
+    questionFormRef.value.resetFields()
+    // 重置到默认状态
+    questionForm.courseId = null
+    questionForm.typeId = null
+    questionForm.questionContent = ''
+    questionForm.optionA = ''
+    questionForm.optionB = ''
+    questionForm.optionC = ''
+    questionForm.optionD = ''
+    questionForm.correctAnswer = ''
+    questionForm.score = 0
+    questionForm.difficulty = ''
+  }
+}
+
+// 取消操作
+const handleCancel = () => {
+  router.push('/teacher/question/list')
+}
+
+// 页面挂载时获取数据
+onMounted(() => {
+  fetchQuestionTypes()
+  fetchCourses()
+})
 </script>
 
 <style scoped>
@@ -178,7 +395,7 @@ const handleCancel = () => {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: #f5f5f5;
+  background-color: #ffffff;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -201,9 +418,34 @@ const handleCancel = () => {
   flex: 1;
   display: flex;
   flex-direction: column;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
 }
 
-/* 响应式调整 */
+.card-header {
+  font-size: 18px;
+  font-weight: bold;
+  color: #303133;
+}
+
+.question-form {
+  margin-top: 20px;
+}
+
+.answer-hint {
+  margin-top: 8px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 30px;
+  padding: 20px 0;
+  border-top: 1px solid #ebeef5;
+}
+
+/* 响应式设计 */
 @media (max-width: 768px) {
   .fullscreen-container {
     padding: 10px;
@@ -212,10 +454,11 @@ const handleCancel = () => {
   .add-question-card {
     max-width: 100%;
   }
-}
-
-.card-header {
-  font-size: 18px;
-  font-weight: bold;
+  
+  .el-input,
+  .el-select,
+  .el-input-number {
+    width: 100% !important;
+  }
 }
 </style>

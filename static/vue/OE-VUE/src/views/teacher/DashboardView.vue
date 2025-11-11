@@ -126,6 +126,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { EditPen, Document, DataAnalysis, ArrowDown } from '@element-plus/icons-vue'
+import { get } from '../../utils/api'
 
 const router = useRouter()
 const userInfo = ref({ username: '', roleId: '', roleName: '' })
@@ -141,10 +142,23 @@ onMounted(() => {
   }
 })
 
-const handleLogout = () => {
-  localStorage.removeItem('userInfo')
-  ElMessage.success('退出登录成功')
-  router.push('/login')
+const handleLogout = async () => {
+  try {
+    // 调用后端登出接口，带上cookie
+    await get('/user/logout')
+    
+    // 清除本地存储的用户信息
+    localStorage.removeItem('user')
+    
+    ElMessage.success('退出登录成功')
+    router.push('/login')
+  } catch (error) {
+    console.error('退出登录失败:', error)
+    // 即使后端调用失败，也要清除本地状态并跳转
+    localStorage.removeItem('user')
+    ElMessage.success('退出登录成功')
+    router.push('/login')
+  }
 }
 
 const handleChangePassword = () => {

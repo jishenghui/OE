@@ -5,6 +5,7 @@ import com.example.demo.entity.Role;
 import com.example.demo.service.IRoleService;
 import com.example.demo.utils.AjaxJson;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -25,7 +26,7 @@ public class RoleController {
     private IRoleService roleService;
     
     @RequestMapping("/add")
-    public AjaxJson add(Role role) {
+    public AjaxJson add(@RequestBody Role role) {
         return roleService.save(role) ? AjaxJson.getSuccess("添加成功") : AjaxJson.getError("添加失败");
     }
     
@@ -35,7 +36,7 @@ public class RoleController {
     }
     
     @RequestMapping("/update")
-    public AjaxJson update(Role role) {
+    public AjaxJson update(@RequestBody Role role) {
         return roleService.updateById(role) ? AjaxJson.getSuccess("修改成功") : AjaxJson.getError("修改失败");
     }
     

@@ -78,7 +78,7 @@ const handleLogin = async () => {
       localStorage.setItem('userInfo', JSON.stringify({
         username: userData.username,
         userId: userData.userId,
-        roleId: userData.roleId.toString(),
+        roleId: userData.roleId,
         realName: userData.realName,
         roleName: userData.roleId === 1 ? '管理员' : userData.roleId === 2 ? '教师' : '考生'
       }))

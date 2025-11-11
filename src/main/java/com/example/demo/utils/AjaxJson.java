@@ -9,8 +9,26 @@ import java.util.List;
  */
 public class AjaxJson implements Serializable{
 
+
+	public int code; 	// 状态码
+	public String msg; 	// 描述信息 
+	public Object data; // 携带对象
+	public Long dataCount;	// 数据总数，用于分页 
+
+
+	// ============================  构建  ==================================
+
+	public AjaxJson(int code, String msg, Object data, Long dataCount) {
+		this.code = code;
+		this.msg = msg;
+		this.data = data;
+		this.dataCount = dataCount;
+	}
+
+
+
 	private static final long serialVersionUID = 1L;	// 序列化版本号
-	
+
 	public static final int CODE_SUCCESS = 200;			// 成功状态码
 	public static final int CODE_ERROR = 500;			// 错误状态码
 	public static final int CODE_WARNING = 501;			// 警告状态码
@@ -18,11 +36,6 @@ public class AjaxJson implements Serializable{
 	public static final int CODE_NOT_LOGIN = 401;		// 未登录状态码
 	public static final int CODE_INVALID_REQUEST = 400;	// 无效请求状态码
 
-	public int code; 	// 状态码
-	public String msg; 	// 描述信息 
-	public Object data; // 携带对象
-	public Long dataCount;	// 数据总数，用于分页 
-	
 	/**
 	 * 返回code  
 	 * @return
@@ -58,14 +71,7 @@ public class AjaxJson implements Serializable{
 		return (T) data;
 	}
 	
-	// ============================  构建  ================================== 
-	
-	public AjaxJson(int code, String msg, Object data, Long dataCount) {
-		this.code = code;
-		this.msg = msg;
-		this.data = data;
-		this.dataCount = dataCount;
-	}
+
 	
 	// 返回成功
 	public static AjaxJson getSuccess() {
