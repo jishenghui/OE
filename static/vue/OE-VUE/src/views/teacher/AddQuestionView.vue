@@ -1,12 +1,11 @@
 <template>
-  <div class="fullscreen-container">
-    <div class="content-wrapper">
-      <el-card class="add-question-card">
-        <template #header>
-          <div class="card-header">
-            <span>添加题目</span>
-          </div>
-        </template>
+  <AdminLayout>
+    <el-card class="add-question-card">
+      <template #header>
+        <div class="card-header">
+          <span>添加题目</span>
+        </div>
+      </template>
         
         <el-form
           ref="questionFormRef"
@@ -144,9 +143,8 @@
           </el-form-item>
         </el-form>
       </el-card>
-    </div>
-  </div>
-</template>
+    </AdminLayout>
+  </template>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
@@ -154,6 +152,7 @@ import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { get, postJson } from '@/utils/api'
 import { useRouter } from 'vue-router'
+import AdminLayout from '../../components/admin/AdminLayout.vue'
 
 const router = useRouter()
 
@@ -389,43 +388,18 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.fullscreen-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: #ffffff;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  overflow: auto;
-}
-
-.content-wrapper {
-  width: 100%;
-  max-width: 1200px;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
 .add-question-card {
   width: 100%;
   max-width: 800px;
-  margin: 0 auto;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border-radius: 8px;
+  margin: 20px auto;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
 
 .card-header {
   font-size: 18px;
   font-weight: bold;
   color: #303133;
+  text-align: center;
 }
 
 .question-form {
@@ -447,12 +421,8 @@ onMounted(() => {
 
 /* 响应式设计 */
 @media (max-width: 768px) {
-  .fullscreen-container {
-    padding: 10px;
-  }
-  
   .add-question-card {
-    max-width: 100%;
+    margin: 10px;
   }
   
   .el-input,

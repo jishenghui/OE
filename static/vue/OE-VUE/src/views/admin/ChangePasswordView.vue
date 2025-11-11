@@ -1,12 +1,11 @@
 <template>
-  <div class="fullscreen-container">
-    <div class="content-wrapper">
-      <el-card class="change-password-card">
-        <template #header>
-          <div class="card-header">
-            <span>修改密码</span>
-          </div>
-        </template>
+  <AdminLayout>
+    <el-card class="change-password-card">
+      <template #header>
+        <div class="card-header">
+          <span>修改密码</span>
+        </div>
+      </template>
       <el-form :model="passwordForm" :rules="rules" ref="passwordFormRef" label-width="120px">
         <el-form-item label="旧密码" prop="oldPassword">
           <el-input v-model="passwordForm.oldPassword" type="password" placeholder="请输入旧密码" />
@@ -22,9 +21,8 @@
           <el-button @click="handleCancel">取消</el-button>
         </el-form-item>
       </el-form>
-      </el-card>
-    </div>
-  </div>
+    </el-card>
+  </AdminLayout>
 </template>
 
 <script setup lang="ts">
@@ -32,6 +30,7 @@ import { ref, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
 import { postForm } from '../../utils/api'
+import AdminLayout from '../../components/admin/AdminLayout.vue'
 
 const router = useRouter()
 const passwordFormRef = ref()
@@ -101,53 +100,21 @@ const handleCancel = () => {
 </script>
 
 <style scoped>
-.fullscreen-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100vw;
-  height: 100vh;
-  background-color: #f5f5f5;
-  padding: 0;
-  margin: 0;
-  box-sizing: border-box;
-  position: fixed;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1;
-  overflow: hidden;
-}
-
-.content-wrapper {
-  width: 100%;
-  height: 100%;
-  padding: 20px;
-  overflow-y: auto;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  box-sizing: border-box;
-}
-
 .change-password-card {
   width: 100%;
   max-width: 600px;
   margin: 20px auto;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
 
 .card-header {
+  text-align: center;
   font-size: 18px;
   font-weight: bold;
 }
 
 /* 响应式调整 */
 @media (max-width: 768px) {
-  .content-wrapper {
-    padding: 10px;
-  }
-  
   .change-password-card {
     margin: 10px 0;
   }

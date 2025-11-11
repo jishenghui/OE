@@ -16,6 +16,16 @@ import java.util.List;
 @Data
 public class examAddVo {
     /**
+     * 创建教师ID（关联teacher表）
+     */
+    private Integer teacherId;
+
+    /**
+     * 所属课程ID（关联course表）
+     */
+    private Integer courseId;
+
+    /**
      * 考试ID
      */
     private Integer examId;

@@ -1,5 +1,5 @@
 <template>
-  <div class="add-class-container">
+  <AdminLayout>
     <el-card class="add-class-card">
       <template #header>
         <div class="card-header">
@@ -64,7 +64,7 @@
         </el-form-item>
       </el-form>
     </el-card>
-  </div>
+  </AdminLayout>
 </template>
 
 <script setup lang="ts">
@@ -72,6 +72,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElForm } from 'element-plus'
 import { useRouter } from 'vue-router'
 import { postJson, get } from '../../utils/api'
+import AdminLayout from '../../components/admin/AdminLayout.vue'
 
 const router = useRouter()
 
@@ -206,31 +207,25 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.add-class-container {
-  padding: 20px;
-  min-height: 100vh;
-  background-color: #f5f7fa;
-}
-
 .add-class-card {
   max-width: 600px;
   margin: 0 auto;
 }
 
 .card-header {
-  padding: 0;
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
 }
 
-.card-header h2 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 500;
+.class-form {
+  padding: 20px 0;
 }
 
 .form-actions {
   display: flex;
-  gap: 10px;
-  margin-top: 20px;
+  justify-content: center;
+  gap: 20px;
 }
 
 :deep(.el-form-item__content) {

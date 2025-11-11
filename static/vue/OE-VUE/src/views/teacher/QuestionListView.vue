@@ -1,13 +1,12 @@
 <template class="question-list-view">
-  <div class="fullscreen-container">
-    <div class="content-wrapper">
-      <el-card class="question-list-card">
-        <template #header>
-          <div class="card-header">
-            <span>题库管理</span>
-            <el-button type="primary" @click="handleAdd">添加题目</el-button>
-          </div>
-        </template>
+  <AdminLayout>
+    <el-card class="question-list-card">
+      <template #header>
+        <div class="card-header">
+          <span>题库管理</span>
+          <el-button type="primary" @click="handleAdd">添加题目</el-button>
+        </div>
+      </template>
         <div class="search-bar">
           <el-input v-model="searchQuery" placeholder="请输入题目内容" prefix-icon="Search" style="width: 400px;" />
           <el-select v-model="courseFilter" placeholder="选择课程" style="width: 200px; margin-left: 10px;">
@@ -92,9 +91,8 @@
             @current-change="handleCurrentChange" />
         </div>
       </el-card>
-    </div>
-  </div>
-</template>
+    </AdminLayout>
+  </template>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
@@ -102,6 +100,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Edit, Delete, Search } from '@element-plus/icons-vue'
 import { get } from '../../utils/api'
+import AdminLayout from '../../components/admin/AdminLayout.vue'
 
 const router = useRouter()
 
@@ -232,24 +231,12 @@ body {
 </style>
 
 <style scoped>
-.fullscreen-container {
-  min-height: 100vh;
-  padding: 20px;
-  box-sizing: border-box;
-  background-color: #ffffff;
-}
-
-.content-wrapper {
-  background-color: #ffffff;
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 10px;
+  text-align: center;
 }
 
 .search-bar {
@@ -335,12 +322,10 @@ body {
   border-top: 1px solid #ebeef5;
 }
 
-.question-list-view {
-  background-color: #f5f5f5;
-}
-
 .question-list-card {
   background-color: #fff;
+  margin: 20px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
 
 
@@ -370,5 +355,33 @@ body {
 :deep(.el-table__body-wrapper)::-webkit-scrollbar-track {
   background: #f0f0f0;
   border-radius: 4px;
+}
+
+/* 移动端响应式设计 */
+@media (max-width: 768px) {
+  .question-list-card {
+    margin: 10px;
+  }
+  
+  .card-header {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .search-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  
+  .search-bar .el-input,
+  .search-bar .el-select {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+  
+  .pagination {
+    justify-content: center;
+  }
 }
 </style>

@@ -1,15 +1,24 @@
 <template>
-  <div class="fullscreen-container">
-    <div class="content-wrapper">
-      <el-card class="edit-exam-card">
-        <template #header>
-          <div class="card-header">
-            <span>添加考试</span>
-          </div>
-        </template>
+  <AdminLayout>
+    <el-card class="edit-exam-card">
+      <template #header>
+        <div class="card-header">
+          <span>添加考试</span>
+        </div>
+      </template>
         <el-form :model="examForm" :rules="rules" ref="examFormRef" label-width="120px">
           <el-form-item label="考试名称" prop="examName">
             <el-input v-model="examForm.examName" placeholder="请输入考试名称" />
+          </el-form-item>
+          <el-form-item label="所属课程" prop="courseId">
+            <el-select v-model="examForm.courseId" placeholder="请选择课程">
+              <el-option
+                v-for="course in courseList"
+                :key="course.courseId"
+                :label="course.courseName"
+                :value="course.courseId"
+              />
+            </el-select>
           </el-form-item>
           <el-form-item label="考试时长" prop="examDuration">
             <el-input-number v-model="examForm.examDuration" :min="5" :max="300" style="width: 100%" />
@@ -80,10 +89,9 @@
           </el-form-item>
         </el-form>
       </el-card>
-    </div>
-  </div>
-  
-  <!-- 题目选择弹窗 -->
+    </AdminLayout>
+    
+    <!-- 题目选择弹窗 -->
   <el-dialog
     v-model="questionSelectorVisible"
     title="选择题目"
@@ -156,8 +164,10 @@
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import { get, postJson } from '../../utils/api'
+import AdminLayout from '../../components/admin/AdminLayout.vue'
 
 // 定义题目类型
 interface Question {
@@ -184,6 +194,7 @@ interface ExamForm {
   totalScore: number
   examDuration: number | null
   description: string
+  courseId: number | undefined
   questionList: Question[]
 }
 
@@ -198,8 +209,15 @@ const examForm = reactive<ExamForm>({
   totalScore: 100,
   examDuration: null,
   description: '',
-  questionList: []
+  questionList: [],
+  courseId: undefined
 })
+
+// 教师ID
+const teacherId = ref<number | null>(null)
+
+// 课程列表
+const courseList = ref<{ courseId: number; courseName: string }[]>([])
 
 // 表单验证规则
 const rules = {
@@ -235,6 +253,36 @@ const questionPage = reactive({
 const totalQuestionsScore = computed(() => {
   return examForm.questionList.reduce((total, question) => total + (question.score || 0), 0)
 })
+
+// 获取教师ID
+const fetchTeacherId = async () => {
+  try {
+    const response = await get('/teacher/get/my')
+    if (response.code === 200) {
+      teacherId.value = response.data
+    } else {
+      ElMessage.error(response.msg || '获取教师ID失败')
+    }
+  } catch (error) {
+    console.error('获取教师ID失败:', error)
+    ElMessage.error('网络错误，请稍后重试')
+  }
+}
+
+// 获取课程列表
+const fetchCourseList = async () => {
+  try {
+    const response = await get('/course/query/all')
+    if (response.code === 200) {
+      courseList.value = response.data || []
+    } else {
+      ElMessage.error(response.msg || '获取课程列表失败')
+    }
+  } catch (error) {
+    console.error('获取课程列表失败:', error)
+    ElMessage.error('网络错误，请稍后重试')
+  }
+}
 
 // 获取题目列表
 const fetchQuestions = async () => {
@@ -337,15 +385,28 @@ const handleSubmit = async () => {
     // 表单验证
     await examFormRef.value.validate()
     
+    // 检查是否选择了课程
+    if (!examForm.courseId) {
+      ElMessage.error('请选择课程')
+      return
+    }
+    
     // 检查时间逻辑
     if (new Date(examForm.startTime) >= new Date(examForm.endTime)) {
-      ElMessage.error('开始时间必须小于结束时间')
+      ElMessage.error('考试开始时间必须早于结束时间')
       return
     }
     
     // 检查是否有题目
     if (examForm.questionList.length === 0) {
       ElMessage.error('请至少添加一道题目')
+      return
+    }
+    
+    // 检查每道题是否有分值
+    const hasEmptyScore = examForm.questionList.some(q => !q.score || q.score <= 0)
+    if (hasEmptyScore) {
+      ElMessage.error('每道题目必须设置分值且分值必须大于0')
       return
     }
     
@@ -357,6 +418,8 @@ const handleSubmit = async () => {
       totalScore: examForm.totalScore,
       examDuration: examForm.examDuration,
       description: examForm.description,
+      teacherId: teacherId.value,
+      courseId: examForm.courseId,
       questionList: examForm.questionList.map(q => ({
         score: q.score,
         typeId: q.typeId,
@@ -384,48 +447,27 @@ const handleSubmit = async () => {
 const handleCancel = () => {
   router.push('/teacher/exam/list')
 }
+
+// 页面加载时获取教师ID、课程列表和题目列表
+onMounted(() => {
+  fetchTeacherId()
+  fetchCourseList()
+  fetchQuestions()
+})
 </script>
 
 <style scoped>
-.fullscreen-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100vw;
-  height: 100vh;
-  background-color: #f5f5f5;
-  padding: 0;
-  margin: 0;
-  box-sizing: border-box;
-  position: fixed;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1;
-  overflow: hidden;
-}
-
-.content-wrapper {
-  width: 100%;
-  height: 100%;
-  padding: 20px;
-  overflow-y: auto;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  box-sizing: border-box;
-}
-
 .edit-exam-card {
   width: 100%;
   max-width: 1000px;
   margin: 20px auto;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
 
 .card-header {
   font-size: 18px;
   font-weight: bold;
+  text-align: center;
 }
 
 .form-hint {
@@ -467,12 +509,8 @@ const handleCancel = () => {
 
 /* 响应式调整 */
 @media (max-width: 768px) {
-  .content-wrapper {
-    padding: 10px;
-  }
-  
   .edit-exam-card {
-    margin: 10px 0;
+    margin: 10px;
   }
   
   .questions-header {

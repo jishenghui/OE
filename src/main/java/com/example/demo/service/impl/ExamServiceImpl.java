@@ -84,6 +84,8 @@ public class ExamServiceImpl extends ServiceImpl<ExamMapper, Exam> implements IE
 
     private AjaxJson saveExam(examAddVo examAddVo) {
         Exam exam = new Exam();
+        exam.setTeacherId(examAddVo.getTeacherId());
+        exam.setCourseId(examAddVo.getCourseId());
         exam.setExamName(examAddVo.getExamName());
         exam.setStartTime(examAddVo.getStartTime());
         exam.setEndTime(examAddVo.getEndTime());

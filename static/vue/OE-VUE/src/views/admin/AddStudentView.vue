@@ -1,5 +1,5 @@
 <template>
-  <div class="add-student-container">
+  <AdminLayout>
     <el-card class="add-student-card">
       <template #header>
         <div class="card-header">
@@ -67,7 +67,7 @@
         </el-form-item>
       </el-form>
     </el-card>
-  </div>
+  </AdminLayout>
 </template>
 
 <script setup lang="ts">
@@ -75,6 +75,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElForm } from 'element-plus'
 import { useRouter } from 'vue-router'
 import { get, postJson } from '../../utils/api'
+import AdminLayout from '../../components/admin/AdminLayout.vue'
 
 // 定义类型接口
 interface ClassItem {
@@ -267,9 +268,9 @@ onMounted(() => {
 
 /* 卡片样式 */
 .add-student-card {
+  max-width: 600px;
+  margin: 0 auto;
   width: 100% !important;
-  max-width: none !important;
-  margin: 0 !important;
   padding: 0 !important;
   border: none;
   background-color: #fff;
@@ -280,6 +281,9 @@ onMounted(() => {
 
 /* 头部样式 */
 .card-header {
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
   padding: 20px;
   background-color: #fff;
   border-bottom: 1px solid #ebeef5;
@@ -293,7 +297,7 @@ onMounted(() => {
 
 /* 表单样式 */
 .student-form {
-  padding: 20px;
+  padding: 20px 0;
   width: 100% !important;
   max-width: none !important;
   margin: 0 !important;
@@ -321,8 +325,8 @@ onMounted(() => {
 /* 按钮区域样式 */
 .form-actions {
   display: flex;
-  gap: 10px;
-  justify-content: flex-start;
+  justify-content: center;
+  gap: 20px;
   margin-top: 20px;
 }
 

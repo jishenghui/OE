@@ -1,13 +1,12 @@
 <template>
-  <div class="fullscreen-container">
-    <div class="content-wrapper">
-      <el-card style="width: 75%; margin: 0 auto;" >
-        <template #header>
-          <div class="card-header">
-            <span>考试管理</span>
-            <el-button type="primary" @click="handleCreate">创建考试</el-button>
-          </div>
-        </template>
+  <AdminLayout>
+    <el-card style="width: 100%; margin: 0 auto;" >
+      <template #header>
+        <div class="card-header">
+          <span>考试管理</span>
+          <el-button type="primary" @click="handleCreate">创建考试</el-button>
+        </div>
+      </template>
         <div class="search-bar">
           <el-input v-model="searchQuery" placeholder="请输入考试名称" prefix-icon="Search" style="width: 400px;" />
           <el-select v-model="statusFilter" placeholder="选择状态" style="width: 200px; margin-left: 10px;">
@@ -19,21 +18,21 @@
           <el-button type="primary" @click="handleSearch">搜索</el-button>
         </div>
         <el-table :data="examsData" style="width: 100%">
-          <el-table-column prop="examId" label="考试ID" width="160"></el-table-column>
-          <el-table-column prop="examName" label="考试名称" width="200"></el-table-column>
-          <el-table-column prop="courseName" label="所属课程" width="160"></el-table-column>
-          <el-table-column prop="totalScore" label="总分" width="120"></el-table-column>
-          <el-table-column prop="duration" label="考试时长(分钟)" width="180"></el-table-column>
-          <el-table-column prop="startTime" label="开始时间" width="250"></el-table-column>
-          <el-table-column prop="endTime" label="结束时间" width="250"></el-table-column>
-          <el-table-column prop="status" label="状态" width="140">
+          <el-table-column prop="examId" label="考试ID" width="80"></el-table-column>
+          <el-table-column prop="examName" label="考试名称" width="100"></el-table-column>
+          <el-table-column prop="courseName" label="所属课程" width="80"></el-table-column>
+          <el-table-column prop="totalScore" label="总分" width="60"></el-table-column>
+          <el-table-column prop="duration" label="考试时长(分钟)" width="90"></el-table-column>
+          <el-table-column prop="startTime" label="开始时间" width="170"></el-table-column>
+          <el-table-column prop="endTime" label="结束时间" width="170"></el-table-column>
+          <el-table-column prop="status" label="状态" width="70">
             <template #default="{ row }">
               <el-tag v-if="row.status === '未开始'" type="info">未开始</el-tag>
               <el-tag v-else-if="row.status === '进行中'" type="success">进行中</el-tag>
               <el-tag v-else type="danger">已结束</el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="360">
+          <el-table-column label="操作" width="300">
             <template #default="{ row }">
               <el-button size="small" @click="handleView(row)">查看详情</el-button>
               <el-button type="primary" size="small" @click="handleEdit(row)">编辑考试</el-button>
@@ -53,10 +52,9 @@
           />
         </div>
       </el-card>
-    </div>
-  </div>
+    </AdminLayout>
 
-  <!-- 题目详情弹窗 -->
+    <!-- 题目详情弹窗 -->
   <el-dialog
     v-model="dialogVisible"
     :title="`考试详情 - ${currentExam.examName}`"
@@ -133,6 +131,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
 import { get } from '../../utils/api'
+import AdminLayout from '../../components/admin/AdminLayout.vue'
 
 // 定义考试和题目类型
 interface Question {
@@ -304,41 +303,13 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.fullscreen-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100vw;
-  height: 100vh;
-  background-color: #f5f5f5;
-  padding: 0;
-  margin: 0;
-  box-sizing: border-box;
-  position: fixed;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1;
-  overflow: hidden;
-}
-
-.content-wrapper {
-  width: 100%;
-  height: 100%;
-  padding: 20px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: 18px;
   font-weight: bold;
+  text-align: center;
 }
 
 .search-bar {
@@ -361,5 +332,30 @@ onMounted(() => {
 
 .dialog-footer {
   text-align: right;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .search-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .search-bar .el-input,
+  .search-bar .el-select {
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-bottom: 10px;
+  }
+  
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  
+  .pagination {
+    justify-content: center;
+  }
 }
 </style>

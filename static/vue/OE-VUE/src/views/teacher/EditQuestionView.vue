@@ -1,12 +1,11 @@
 <template>
-  <div class="fullscreen-container">
-    <div class="content-wrapper">
-      <el-card class="add-question-card">
-        <template #header>
-          <div class="card-header">
-            <span>编辑题目</span>
-          </div>
-        </template>
+  <AdminLayout>
+    <el-card class="add-question-card">
+      <template #header>
+        <div class="card-header">
+          <span>编辑题目</span>
+        </div>
+      </template>
         
         <el-form
           ref="questionFormRef"
@@ -144,8 +143,7 @@
           </el-form-item>
         </el-form>
       </el-card>
-    </div>
-  </div>
+    </AdminLayout>
 </template>
 
 <script setup lang="ts">
@@ -154,6 +152,8 @@ import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { get, postJson } from '@/utils/api'
 import { useRouter, useRoute } from 'vue-router'
+import TeacherLayout from '../../components/teacher/TeacherLayout.vue'
+import AdminLayout from '../../components/admin/AdminLayout.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -428,36 +428,14 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.fullscreen-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: #ffffff;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  overflow: auto;
-}
-
-.content-wrapper {
-  width: 100%;
-  max-width: 1200px;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
 .add-question-card {
   width: 100%;
   max-width: 800px;
-  margin: 0 auto;
+  margin: 20px auto;
   flex: 1;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
   border-radius: 8px;
 }
 
@@ -465,6 +443,7 @@ onMounted(async () => {
   font-size: 18px;
   font-weight: bold;
   color: #303133;
+  text-align: center;
 }
 
 .question-form {
@@ -486,11 +465,8 @@ onMounted(async () => {
 
 /* 响应式设计 */
 @media (max-width: 768px) {
-  .fullscreen-container {
-    padding: 10px;
-  }
-  
   .add-question-card {
+    margin: 10px;
     max-width: 100%;
   }
   

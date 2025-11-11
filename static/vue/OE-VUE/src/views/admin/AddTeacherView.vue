@@ -1,5 +1,5 @@
 <template>
-  <div class="add-teacher-container">
+  <AdminLayout>
     <el-card class="add-teacher-card">
       <template #header>
         <div class="card-header">
@@ -52,7 +52,7 @@
         </el-form-item>
       </el-form>
     </el-card>
-  </div>
+  </AdminLayout>
 </template>
 
 <script setup lang="ts">
@@ -60,6 +60,7 @@ import { ref, reactive } from 'vue'
 import { ElMessage, ElForm } from 'element-plus'
 import { useRouter } from 'vue-router'
 import { postJson } from '../../utils/api'
+import AdminLayout from '../../components/admin/AdminLayout.vue'
 
 const router = useRouter()
 
@@ -212,85 +213,26 @@ const handleCancel = () => {
 </script>
 
 <style scoped>
-/* 重置样式并确保容器填满整个屏幕 */
-:deep(.el-card) {
-  width: 100% !important;
-  max-width: none !important;
-  margin: 0 !important;
-  border-radius: 0;
-  border: none;
-}
-
-/* 外层容器完全填充满屏幕 */
-.add-teacher-container {
-  padding: 0 !important;
-  min-height: 100vh;
-  height: 100vh;
-  background-color: #fff;
-  width: 100vw !important;
-  display: flex;
-  flex-direction: column;
-  margin: 0 !important;
-  overflow: hidden;
-}
-
-/* 卡片样式 */
 .add-teacher-card {
-  width: 100% !important;
-  max-width: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: none;
-  background-color: #fff;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+  max-width: 600px;
+  margin: 20px auto;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
 
-/* 头部样式 */
 .card-header {
-  padding: 20px;
-  background-color: #fff;
-  border-bottom: 1px solid #ebeef5;
-}
-
-.card-header h2 {
-  margin: 0;
-  font-size: 18px;
+  text-align: center;
   font-weight: bold;
+  font-size: 18px;
 }
 
-/* 表单样式 */
 .teacher-form {
   padding: 20px;
-  width: 100% !important;
-  max-width: none !important;
-  margin: 0 !important;
-  background-color: #fff;
-  flex: 1;
 }
 
-/* 表单项样式 */
-:deep(.el-form-item) {
-  margin-bottom: 22px;
-}
-
-:deep(.el-form-item__content) {
-  width: 100%;
-}
-
-/* 输入框样式 */
-:deep(.el-input__wrapper),
-:deep(.el-select__wrapper) {
-  width: 100%;
-  max-width: 500px;
-}
-
-/* 按钮区域样式 */
 .form-actions {
   display: flex;
-  gap: 10px;
-  justify-content: flex-start;
+  justify-content: center;
+  gap: 20px;
   margin-top: 20px;
 }
 </style>

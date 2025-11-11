@@ -1,163 +1,172 @@
 <template>
-  <div class="fullscreen-container">
-    <div class="content-wrapper">
-      <el-card class="edit-exam-card">
-        <template #header>
-          <div class="card-header">
-            <span>编辑考试</span>
-          </div>
-        </template>
-        <el-form :model="examForm" :rules="rules" ref="examFormRef" label-width="120px">
-          <el-form-item label="考试名称" prop="examName">
-            <el-input v-model="examForm.examName" placeholder="请输入考试名称" />
-          </el-form-item>
-          <el-form-item label="考试时长" prop="examDuration">
-            <el-input-number v-model="examForm.examDuration" :min="5" :max="300" style="width: 100%" />
-            <div class="form-hint">单位：分钟（可为空表示不限制）</div>
-          </el-form-item>
-          <el-form-item label="开始时间" prop="startTime">
-            <el-date-picker v-model="examForm.startTime" type="datetime" placeholder="选择开始时间" style="width: 100%" />
-          </el-form-item>
-          <el-form-item label="结束时间" prop="endTime">
-            <el-date-picker v-model="examForm.endTime" type="datetime" placeholder="选择结束时间" style="width: 100%" />
-          </el-form-item>
-          <el-form-item label="总分" prop="totalScore">
-            <el-input-number v-model="examForm.totalScore" :min="10" :max="500" style="width: 100%" />
-          </el-form-item>
-          <el-form-item label="考试说明" prop="description">
-            <el-input v-model="examForm.description" type="textarea" :rows="4" placeholder="请输入考试说明" />
-          </el-form-item>
-          
-          <!-- 题目选择部分 -->
-          <el-form-item label="题目列表">
-            <div class="questions-section">
-              <div class="questions-header">
-                <el-button type="primary" @click="openQuestionSelector" size="small">
-                  <el-icon><Plus /></el-icon> 添加题目
-                </el-button>
-                <div class="total-score">总分：{{ totalQuestionsScore }} 分</div>
-              </div>
-              
-              <el-table :data="examForm.questionList" style="width: 100%" max-height="400">
-                <el-table-column type="index" label="#" width="50"></el-table-column>
-                <el-table-column prop="questionContent" label="题目内容" min-width="200">
-                  <template #default="{ row }">
-                    <div class="question-content">{{ row.questionContent }}</div>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="typeId" label="题型" width="80">
-                  <template #default="{ row }">
-                    <el-tag v-if="row.typeId === 1">单选题</el-tag>
-                    <el-tag v-else-if="row.typeId === 2">多选题</el-tag>
-                    <el-tag v-else-if="row.typeId === 3">判断题</el-tag>
-                    <el-tag v-else>其他</el-tag>
-                  </template>
-                </el-table-column>
-                <el-table-column label="分值" width="120">
-                  <template #default="{ row, $index }">
-                    <el-input-number 
-                      v-model="row.score" 
-                      :min="0.5" 
-                      :max="100" 
-                      :step="0.5" 
-                      size="small"
-                      @change="handleScoreChange"
-                    />
-                  </template>
-                </el-table-column>
-                <el-table-column label="操作" width="80">
-                  <template #default="{ row, $index }">
-                    <el-button type="danger" size="small" @click="removeQuestion($index)">删除</el-button>
-                  </template>
-                </el-table-column>
-              </el-table>
+  <AdminLayout>
+    <el-card class="edit-exam-card">
+      <template #header>
+        <div class="card-header">
+          <span>编辑考试</span>
+        </div>
+      </template>
+      <el-form :model="examForm" :rules="rules" ref="examFormRef" label-width="120px">
+        <el-form-item label="考试名称" prop="examName">
+  <el-input v-model="examForm.examName" placeholder="请输入考试名称" />
+</el-form-item>
+<el-form-item label="所属课程" prop="courseId">
+  <el-select v-model="examForm.courseId" placeholder="请选择所属课程" style="width: 100%">
+    <el-option
+      v-for="course in courseList"
+      :key="course.courseId"
+      :label="course.courseName"
+      :value="course.courseId"
+    />
+  </el-select>
+</el-form-item>
+<el-form-item label="考试时长" prop="examDuration">
+  <el-input-number v-model="examForm.examDuration" :min="5" :max="300" style="width: 100%" />
+  <div class="form-hint">单位：分钟（可为空表示不限制）</div>
+</el-form-item>
+        <el-form-item label="开始时间" prop="startTime">
+          <el-date-picker v-model="examForm.startTime" type="datetime" placeholder="选择开始时间" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="结束时间" prop="endTime">
+          <el-date-picker v-model="examForm.endTime" type="datetime" placeholder="选择结束时间" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="总分" prop="totalScore">
+          <el-input-number v-model="examForm.totalScore" :min="10" :max="500" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="考试说明" prop="description">
+          <el-input v-model="examForm.description" type="textarea" :rows="4" placeholder="请输入考试说明" />
+        </el-form-item>
+        
+        <!-- 题目选择部分 -->
+        <el-form-item label="题目列表">
+          <div class="questions-section">
+            <div class="questions-header">
+              <el-button type="primary" @click="openQuestionSelector" size="small">
+                <el-icon><Plus /></el-icon> 添加题目
+              </el-button>
+              <div class="total-score">总分：{{ totalQuestionsScore }} 分</div>
             </div>
-          </el-form-item>
-          
-          <el-form-item>
-            <el-button type="primary" @click="handleSubmit">保存修改</el-button>
-            <el-button @click="handleCancel">取消</el-button>
-          </el-form-item>
-        </el-form>
-      </el-card>
-    </div>
-  </div>
-  
-  <!-- 题目选择弹窗 -->
-  <el-dialog
-    v-model="questionSelectorVisible"
-    title="选择题目"
-    width="80%"
-    top="5vh"
-    :before-close="handleCloseQuestionSelector"
-  >
-    <div class="question-selector">
-      <el-table 
-        :data="questionList" 
-        style="width: 100%" 
-        max-height="400"
-        @selection-change="handleSelectionChange"
-        ref="questionTableRef"
-      >
-        <el-table-column type="selection" width="55"></el-table-column>
-        <el-table-column prop="questionId" label="题目ID" width="80"></el-table-column>
-        <el-table-column prop="course" label="所属课程" width="120"></el-table-column>
-        <el-table-column prop="type" label="题型" width="100">
-          <template #default="{ row }">
-            <el-tag v-if="row.typeId === 1">单选题</el-tag>
-            <el-tag v-else-if="row.typeId === 2">多选题</el-tag>
-            <el-tag v-else-if="row.typeId === 3">判断题</el-tag>
-            <el-tag v-else>其他</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="questionContent" label="题目内容" min-width="200">
-          <template #default="{ row }">
-            <div class="question-content">{{ row.questionContent }}</div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="difficulty" label="难度" width="80">
-          <template #default="{ row }">
-            <el-tag v-if="row.difficulty === '简单'" type="success">简单</el-tag>
-            <el-tag v-else-if="row.difficulty === '中等'" type="warning">中等</el-tag>
-            <el-tag v-else-if="row.difficulty === '困难'" type="danger">困难</el-tag>
-            <span v-else>{{ row.difficulty }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="score" label="默认分值" width="100">
-          <template #default="{ row }">
-            {{ row.score }} 分
-          </template>
-        </el-table-column>
-      </el-table>
-      
-      <div class="pagination">
-        <el-pagination
-          v-model:current-page="questionPage.currentPage"
-          v-model:page-size="questionPage.pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="questionPage.total"
-          @size-change="handleQuestionSizeChange"
-          @current-change="handleQuestionCurrentChange"
-        />
-      </div>
-    </div>
+            
+            <el-table :data="examForm.questionList" style="width: 100%" max-height="400">
+              <el-table-column type="index" label="#" width="50"></el-table-column>
+              <el-table-column prop="questionContent" label="题目内容" min-width="200">
+                <template #default="{ row }">
+                  <div class="question-content">{{ row.questionContent }}</div>
+                </template>
+              </el-table-column>
+              <el-table-column prop="typeId" label="题型" width="80">
+                <template #default="{ row }">
+                  <el-tag v-if="row.typeId === 1">单选题</el-tag>
+                  <el-tag v-else-if="row.typeId === 2">多选题</el-tag>
+                  <el-tag v-else-if="row.typeId === 3">判断题</el-tag>
+                  <el-tag v-else>其他</el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column label="分值" width="120">
+                <template #default="{ row, $index }">
+                  <el-input-number 
+                    v-model="row.score" 
+                    :min="0.5" 
+                    :max="100" 
+                    :step="0.5" 
+                    size="small"
+                    @change="handleScoreChange"
+                  />
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" width="80">
+                <template #default="{ row, $index }">
+                  <el-button type="danger" size="small" @click="removeQuestion($index)">删除</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+        </el-form-item>
+        
+        <el-form-item>
+          <el-button type="primary" @click="handleSubmit">保存修改</el-button>
+          <el-button @click="handleCancel">取消</el-button>
+        </el-form-item>
+      </el-form>
+    </el-card>
     
-    <template #footer>
-      <span class="dialog-footer">
-        <el-button @click="handleCloseQuestionSelector">取消</el-button>
-        <el-button type="primary" @click="addSelectedQuestions">添加选中题目</el-button>
-      </span>
-    </template>
-  </el-dialog>
-</template>
+    <!-- 题目选择弹窗 -->
+    <el-dialog
+      v-model="questionSelectorVisible"
+      title="选择题目"
+      width="80%"
+      top="5vh"
+      :before-close="handleCloseQuestionSelector"
+    >
+      <div class="question-selector">
+        <el-table 
+          :data="questionList" 
+          style="width: 100%" 
+          max-height="400"
+          @selection-change="handleSelectionChange"
+          ref="questionTableRef"
+        >
+          <el-table-column type="selection" width="55"></el-table-column>
+          <el-table-column prop="questionId" label="题目ID" width="80"></el-table-column>
+          <el-table-column prop="course" label="所属课程" width="120"></el-table-column>
+          <el-table-column prop="type" label="题型" width="100">
+            <template #default="{ row }">
+              <el-tag v-if="row.typeId === 1">单选题</el-tag>
+              <el-tag v-else-if="row.typeId === 2">多选题</el-tag>
+              <el-tag v-else-if="row.typeId === 3">判断题</el-tag>
+              <el-tag v-else>其他</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="questionContent" label="题目内容" min-width="200">
+            <template #default="{ row }">
+              <div class="question-content">{{ row.questionContent }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column prop="difficulty" label="难度" width="80">
+            <template #default="{ row }">
+              <el-tag v-if="row.difficulty === '简单'" type="success">简单</el-tag>
+              <el-tag v-else-if="row.difficulty === '中等'" type="warning">中等</el-tag>
+              <el-tag v-else-if="row.difficulty === '困难'" type="danger">困难</el-tag>
+              <span v-else>{{ row.difficulty }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="score" label="默认分值" width="100">
+            <template #default="{ row }">
+              {{ row.score }} 分
+            </template>
+          </el-table-column>
+        </el-table>
+        
+        <div class="pagination">
+          <el-pagination
+            v-model:current-page="questionPage.currentPage"
+            v-model:page-size="questionPage.pageSize"
+            :page-sizes="[10, 20, 50, 100]"
+            layout="total, sizes, prev, pager, next, jumper"
+            :total="questionPage.total"
+            @size-change="handleQuestionSizeChange"
+            @current-change="handleQuestionCurrentChange"
+          />
+        </div>
+      </div>
+      
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="handleCloseQuestionSelector">取消</el-button>
+          <el-button type="primary" @click="addSelectedQuestions">添加选中题目</el-button>
+        </span>
+      </template>
+    </el-dialog>
+    </AdminLayout>
+  </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, reactive, onMounted, computed, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import { get, postJson } from '../../utils/api'
+import AdminLayout from '../../components/admin/AdminLayout.vue'
 
 // 定义题目类型
 interface Question {
@@ -185,6 +194,7 @@ interface ExamForm {
   totalScore: number
   examDuration: number | null
   description: string
+  courseId: number | undefined
   questionList: Question[]
 }
 
@@ -201,8 +211,13 @@ const examForm = reactive<ExamForm>({
   totalScore: 100,
   examDuration: null,
   description: '',
+  courseId: undefined,
   questionList: []
 })
+
+// 教师ID和课程列表
+const teacherId = ref<number | null>(null)
+const courseList = ref<any[]>([])
 
 // 表单验证规则
 const rules = {
@@ -239,6 +254,36 @@ const totalQuestionsScore = computed(() => {
   return examForm.questionList.reduce((total, question) => total + (question.score || 0), 0)
 })
 
+// 获取教师ID
+const fetchTeacherId = async () => {
+  try {
+    const response = await get('/teacher/get/my')
+    if (response.code === 200 && response.data) {
+      teacherId.value = response.data
+    } else {
+      ElMessage.error(response.msg || '获取教师ID失败')
+    }
+  } catch (error) {
+    console.error('获取教师ID失败:', error)
+    ElMessage.error('网络错误，请稍后重试')
+  }
+}
+
+// 获取课程列表
+const fetchCourseList = async () => {
+  try {
+    const response = await get('/course/query/all')
+    if (response.code === 200 && response.data) {
+      courseList.value = response.data
+    } else {
+      ElMessage.error(response.msg || '获取课程列表失败')
+    }
+  } catch (error) {
+    console.error('获取课程列表失败:', error)
+    ElMessage.error('网络错误，请稍后重试')
+  }
+}
+
 // 获取题目列表
 const fetchQuestions = async () => {
   try {
@@ -263,7 +308,22 @@ const fetchQuestions = async () => {
 const openQuestionSelector = () => {
   questionSelectorVisible.value = true
   // 获取题目列表
-  fetchQuestions()
+  fetchQuestions().then(() => {
+    // 在题目列表获取完成后，预选中已有的题目
+    nextTick(() => {
+      if (questionTableRef.value && examForm.questionList.length > 0) {
+        // 获取当前已选中的题目ID列表
+        const selectedQuestionIds = new Set(examForm.questionList.map(q => q.questionId))
+        
+        // 遍历题目列表，预选中已有的题目
+        questionList.value.forEach((question) => {
+          if (selectedQuestionIds.has(question.questionId)) {
+            questionTableRef.value.toggleRowSelection(question, true)
+          }
+        })
+      }
+    })
+  })
 }
 
 // 关闭题目选择器
@@ -396,6 +456,19 @@ const handleSubmit = async () => {
       return
     }
     
+    // 检查是否选择了课程
+    if (!examForm.courseId) {
+      ElMessage.error('请选择所属课程')
+      return
+    }
+    
+    // 检查题目分值
+    const hasZeroScore = examForm.questionList.some(q => !q.score || q.score <= 0)
+    if (hasZeroScore) {
+      ElMessage.error('请确保所有题目的分值都大于0')
+      return
+    }
+    
     // 准备提交数据
     const submitData = {
       examId: examForm.examId,
@@ -405,6 +478,8 @@ const handleSubmit = async () => {
       totalScore: examForm.totalScore,
       examDuration: examForm.examDuration,
       description: examForm.description,
+      teacherId: teacherId.value,
+      courseId: examForm.courseId,
       questionList: examForm.questionList.map(q => ({
         score: q.score,
         typeId: q.typeId,
@@ -435,6 +510,10 @@ const handleCancel = () => {
 
 // 页面加载时获取数据
 onMounted(async () => {
+  // 获取教师ID和课程列表
+  await fetchTeacherId()
+  await fetchCourseList()
+  
   // 获取考试ID
   const examId = Number(route.params.id)
   if (!examId || isNaN(examId)) {
@@ -449,45 +528,17 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.fullscreen-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100vw;
-  height: 100vh;
-  background-color: #f5f5f5;
-  padding: 0;
-  margin: 0;
-  box-sizing: border-box;
-  position: fixed;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1;
-  overflow: hidden;
-}
-
-.content-wrapper {
-  width: 100%;
-  height: 100%;
-  padding: 20px;
-  overflow-y: auto;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  box-sizing: border-box;
-}
-
 .edit-exam-card {
   width: 100%;
   max-width: 1000px;
   margin: 20px auto;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
 
 .card-header {
   font-size: 18px;
   font-weight: bold;
+  text-align: center;
 }
 
 .form-hint {
@@ -529,12 +580,8 @@ onMounted(async () => {
 
 /* 响应式调整 */
 @media (max-width: 768px) {
-  .content-wrapper {
-    padding: 10px;
-  }
-  
   .edit-exam-card {
-    margin: 10px 0;
+    margin: 10px;
   }
   
   .questions-header {

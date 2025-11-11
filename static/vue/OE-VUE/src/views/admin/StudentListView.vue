@@ -1,5 +1,27 @@
 <template>
   <div class="student-list-container" style="width: 100% !important; margin: 0 !important; padding: 0 !important; position: absolute; top: 0; left: 0; right: 0; bottom: 0;">
+    <!-- 管理员控制台头部 -->
+    <el-header class="admin-header">
+      <div class="header-left">
+        <h1>在线考试系统管理控制台</h1>
+      </div>
+      <div class="header-right">
+        <el-dropdown>
+          <span class="el-dropdown-link">
+            <el-icon><UserFilled /></el-icon>
+            <span class="username">{{ userInfo.username }}</span>
+            <el-icon><ArrowDown /></el-icon>
+          </span>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item @click="handleChangePassword">修改密码</el-dropdown-item>
+              <el-dropdown-item @click="handleLogout">退出登录</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
+    </el-header>
+    
     <el-card class="student-card" style="border-radius: 0;">
       <template #header>
         <div class="card-header">
@@ -136,35 +158,54 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
+import { useRouter } from 'vue-router'
 import { get, postJson } from '../../utils/api'
-
-// 定义类型接口
-interface ClassItem {
-  value: string | number;
-  label: string;
-}
-
-interface Student {
-  studentId: number | string;
-  username: string;
-  realName: string;
-  gender: string;
-  studentNo: string;
-  className?: string;
-  classId?: string | number;
-  userId?: string | number;
-  phone?: string;
-  email?: string;
-  enrollmentDate?: string;
-  createTime?: string;
-}
+import { UserFilled, ArrowDown } from '@element-plus/icons-vue'
 
 const router = useRouter()
 
+const userInfo = ref({
+  username: '',
+  roleName: ''
+})
+
+onMounted(() => {
+  // 从本地存储获取用户信息
+  const storedUserInfo = localStorage.getItem('userInfo')
+  if (storedUserInfo) {
+    userInfo.value = JSON.parse(storedUserInfo)
+  }
+})
+
+const handleLogout = async () => {
+  try {
+    // 调用后端登出接口，带上cookie
+    await get('/user/logout')
+    
+    // 清除本地存储的用户信息
+    localStorage.removeItem('user')
+    
+    // 跳转到登录页面
+    router.push('/login')
+    
+    ElMessage.success('退出登录成功')
+  } catch (error) {
+    console.error('退出登录失败:', error)
+    // 即使后端调用失败，也要清除本地状态并跳转
+    localStorage.removeItem('user')
+    router.push('/login')
+    ElMessage.success('退出登录成功')
+  }
+}
+
+const handleChangePassword = () => {
+  router.push('/admin/change-password')
+}
+
 // 学生数据
-const students = ref<Student[]>([])
+const students = ref<any[]>([])
 
 // 加载状态
 const loading = ref(false)
@@ -193,7 +234,7 @@ const editForm = reactive({
 })
 
 // 班级列表数据
-const classList = ref<ClassItem[]>([])
+const classList = ref<any[]>([])
 
 // 班级搜索关键字
 const classSearchQuery = ref<string>('')
@@ -206,22 +247,22 @@ watch(dialogVisible, (newVal) => {
 })
 
 // 过滤后的学生数据
-const filteredStudents = computed<Student[]>(() => {
+const filteredStudents = computed<any[]>(() => {
   let result = students.value
 
   // 搜索过滤
-  if (searchQuery.value) {
-    const query = searchQuery.value.toLowerCase()
-    result = result.filter((student) =>
-      student.realName?.toLowerCase().includes(query) ||
-      student.studentNo?.toLowerCase().includes(query) ||
-      student.username?.toLowerCase().includes(query)
-    )
-  }
+    if (searchQuery.value) {
+      const query = searchQuery.value.toLowerCase()
+      result = result.filter((student: any) =>
+        student.realName?.toLowerCase().includes(query) ||
+        student.studentNo?.toLowerCase().includes(query) ||
+        student.username?.toLowerCase().includes(query)
+      )
+    }
 
   // 班级过滤
   if (classFilter.value) {
-    result = result.filter((student) =>
+    result = result.filter((student: any) =>
       String(student.classId) === classFilter.value
     )
   }
@@ -239,7 +280,7 @@ const filteredStudentsTotal = computed(() => {
   // 搜索过滤
   if (searchQuery.value) {
     const query = searchQuery.value.toLowerCase()
-    result = result.filter((student) =>
+    result = result.filter((student: any) =>
       student.realName?.toLowerCase().includes(query) ||
       student.studentNo?.toLowerCase().includes(query) ||
       student.username?.toLowerCase().includes(query)
@@ -248,7 +289,7 @@ const filteredStudentsTotal = computed(() => {
 
   // 班级过滤
   if (classFilter.value) {
-    result = result.filter((student) =>
+    result = result.filter((student: any) =>
       String(student.classId) === classFilter.value
     )
   }
@@ -425,6 +466,32 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.admin-header {
+  background-color: #1890ff;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+}
+
+.header-left h1 {
+  font-size: 20px;
+  margin: 0;
+  font-weight: normal;
+}
+
+.el-dropdown-link {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  color: white;
+}
+
+.username {
+  margin: 0 8px;
+}
+
 /* 重置样式并确保容器填满整个屏幕 */
 :deep(.el-card) {
   width: 100% !important;

@@ -3,7 +3,9 @@
     <el-container class="main-container">
       <el-header height="60px">
         <div class="header-left">
-          <h1>在线考试系统 - 教师控制台</h1>
+          <router-link to="/teacher/dashboard" class="header-title-link">
+            <h1>在线考试系统 - 教师控制台</h1>
+          </router-link>
         </div>
         <div class="header-right">
           <el-dropdown>
@@ -195,6 +197,10 @@ const handleChangePassword = () => {
   justify-content: space-between;
   align-items: center;
   padding: 0 20px;
+}
+
+.header-title-link {
+  text-decoration: none;
 }
 
 .header-left h1 {

@@ -1,5 +1,27 @@
 <template>
   <div class="user-list-container">
+    <!-- 管理员控制台头部 -->
+    <el-header class="admin-header">
+      <div class="header-left">
+        <h1>在线考试系统管理控制台</h1>
+      </div>
+      <div class="header-right">
+        <el-dropdown>
+          <span class="el-dropdown-link">
+            <el-icon><UserFilled /></el-icon>
+            <span class="username">{{ userInfo.username }}</span>
+            <el-icon><ArrowDown /></el-icon>
+          </span>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item @click="handleChangePassword">修改密码</el-dropdown-item>
+              <el-dropdown-item @click="handleLogout">退出登录</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
+    </el-header>
+    
     <el-card class="user-card">
       <template #header>
         <div class="card-header">
@@ -96,8 +118,47 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { useRouter } from 'vue-router'
 import { get, postJson, postForm } from '../../utils/api'
+import { UserFilled, ArrowDown } from '@element-plus/icons-vue'
 
 const router = useRouter()
+
+const userInfo = ref({
+  username: '',
+  roleName: ''
+})
+
+onMounted(() => {
+  // 从本地存储获取用户信息
+  const storedUserInfo = localStorage.getItem('userInfo')
+  if (storedUserInfo) {
+    userInfo.value = JSON.parse(storedUserInfo)
+  }
+})
+
+const handleLogout = async () => {
+  try {
+    // 调用后端登出接口，带上cookie
+    await get('/user/logout')
+    
+    // 清除本地存储的用户信息
+    localStorage.removeItem('user')
+    
+    // 跳转到登录页面
+    router.push('/login')
+    
+    ElMessage.success('退出登录成功')
+  } catch (error) {
+    console.error('退出登录失败:', error)
+    // 即使后端调用失败，也要清除本地状态并跳转
+    localStorage.removeItem('user')
+    router.push('/login')
+    ElMessage.success('退出登录成功')
+  }
+}
+
+const handleChangePassword = () => {
+  router.push('/admin/change-password')
+}
 
 // 响应式数据
 const usersData = ref<any[]>([])
@@ -289,6 +350,32 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.admin-header {
+  background-color: #1890ff;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+}
+
+.header-left h1 {
+  font-size: 20px;
+  margin: 0;
+  font-weight: normal;
+}
+
+.el-dropdown-link {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  color: white;
+}
+
+.username {
+  margin: 0 8px;
+}
+
 /* 重置样式并确保容器填满整个屏幕 */
 :deep(.el-card) {
   width: 100% !important;

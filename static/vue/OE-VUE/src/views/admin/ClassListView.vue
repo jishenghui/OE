@@ -1,5 +1,5 @@
 <template>
-  <div class="class-list-container">
+  <AdminLayout>
     <el-card class="class-list-card">
       <template #header>
         <div class="card-header">
@@ -69,7 +69,7 @@
         />
       </div>
     </el-card>
-  </div>
+  </AdminLayout>
 </template>
 
 <script setup lang="ts">
@@ -78,6 +78,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { useRouter } from 'vue-router'
 import { get, postJson } from '../../utils/api'
 import { Plus, Edit, Delete } from '@element-plus/icons-vue'
+import AdminLayout from '../../components/admin/AdminLayout.vue'
 
 const router = useRouter()
 
@@ -226,14 +227,9 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.class-list-container {
-  padding: 20px;
-  min-height: 100vh;
-  background-color: #f5f7fa;
-}
-
 .class-list-card {
-  margin-bottom: 0;
+  margin: 20px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
 
 .card-header {

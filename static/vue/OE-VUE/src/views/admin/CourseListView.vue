@@ -1,5 +1,5 @@
 <template>
-  <div class="course-list-container">
+  <AdminLayout>
     <el-card class="course-list-card">
       <template #header>
         <div class="card-header">
@@ -81,7 +81,7 @@
         <el-table-column label="学期" prop="semester" width="100" />
       </el-table>
     </el-dialog>
-  </div>
+  </AdminLayout>
 </template>
 
 <script setup lang="ts">
@@ -90,6 +90,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { useRouter } from 'vue-router'
 import { get, postJson } from '../../utils/api'
 import { Plus, Edit, Delete } from '@element-plus/icons-vue'
+import AdminLayout from '../../components/admin/AdminLayout.vue'
 
 const router = useRouter()
 
@@ -195,20 +196,17 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.course-list-container {
-  padding: 20px;
-  min-height: 100vh;
-  background-color: #f5f7fa;
-}
-
 .course-list-card {
-  margin-bottom: 0;
+  margin: 20px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  text-align: center;
+  font-weight: bold;
   padding: 0;
 }
 
@@ -219,19 +217,38 @@ onMounted(() => {
 }
 
 .description-text {
-  max-width: 200px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .pagination-container {
-  margin-top: 20px;
   display: flex;
   justify-content: flex-end;
+  margin-top: 20px;
 }
 
 :deep(.el-table__fixed-right) {
   height: 100% !important;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .course-list-card {
+    margin: 10px;
+  }
+  
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  
+  .pagination-container {
+    justify-content: center;
+  }
 }
 </style>
