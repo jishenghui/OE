@@ -1,6 +1,7 @@
 package com.example.demo.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.demo.entity.Exam;
 import com.example.demo.entity.ExamQuestion;
 import com.example.demo.entity.QuestionBank;
@@ -8,9 +9,9 @@ import com.example.demo.mapper.ExamMapper;
 import com.example.demo.service.ICourseService;
 import com.example.demo.service.IExamQuestionService;
 import com.example.demo.service.IExamService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.example.demo.service.IQuestionBankService;
 import com.example.demo.utils.AjaxJson;
+import com.example.demo.vo.examAddVo;
 import com.example.demo.vo.examVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -22,7 +23,7 @@ import java.util.List;
  * 考试表 服务实现类
  * </p>
  *
- * @author 
+ * @author
  * @since 2025-11-10
  */
 @Service
@@ -71,6 +72,45 @@ public class ExamServiceImpl extends ServiceImpl<ExamMapper, Exam> implements IE
             examVo.setQuestionList(examId);
             return examVo;
         }).toList();
-        return AjaxJson.getPageData((long)list.size(), list);
+        return AjaxJson.getPageData((long) list.size(), list);
+    }
+
+    @Override
+    public AjaxJson updataByExamAddVo(examAddVo examAddVo) {
+        this.remove(new QueryWrapper<Exam>().eq("exam_id", examAddVo.getExamId()));
+        examQuestionService.remove(new QueryWrapper<ExamQuestion>().eq("exam_id", examAddVo.getExamId()));
+        return saveExam(examAddVo);
+    }
+
+    private AjaxJson saveExam(examAddVo examAddVo) {
+        Exam exam = new Exam();
+        exam.setExamName(examAddVo.getExamName());
+        exam.setStartTime(examAddVo.getStartTime());
+        exam.setEndTime(examAddVo.getEndTime());
+        exam.setTotalScore(examAddVo.getTotalScore());
+        exam.setExamDuration(examAddVo.getExamDuration());
+        exam.setDescription(examAddVo.getDescription());
+        boolean save = this.save(exam);
+        if (!save) {
+            return AjaxJson.getError("保存失败");
+        }
+        List<ExamQuestion> list = examAddVo.getQuestionList().stream().map(questionVo -> {
+            ExamQuestion examQuestion = new ExamQuestion();
+            examQuestion.setExamId(exam.getExamId());
+            examQuestion.setScore(questionVo.getScore());
+            examQuestion.setQuestionId(questionVo.getQuestionId());
+            return examQuestion;
+        }).toList();
+        boolean save1 = examQuestionService.saveBatch(list);
+        if (!save1) {
+            return AjaxJson.getError("保存失败");
+        } else {
+            return AjaxJson.getSuccess("保存成功");
+        }
+    }
+
+    @Override
+    public AjaxJson saveByExamAddVo(examAddVo examAddVo) {
+        return saveExam(examAddVo);
     }
 }

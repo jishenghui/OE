@@ -15,6 +15,10 @@ import java.util.List;
  */
 @Data
 public class examAddVo {
+    /**
+     * 考试ID
+     */
+    private Integer examId;
 
     /**
      * 考试名称
@@ -48,7 +52,7 @@ public class examAddVo {
     /**
      * 题目列表
      */
-    private List<examVo.questionVo> questionList;
+    private List<questionVo> questionList;
 
     @Data
     public static class questionVo {
@@ -57,6 +61,11 @@ public class examAddVo {
          * 该题目在本次考试中的分值
          */
         private BigDecimal score;
+
+        /**
+         * 题目ID（关联question_bank表）
+         */
+        private Integer questionId;
 
         /**
          * 题型ID（关联question_type表）

@@ -3,6 +3,7 @@ package com.example.demo.service;
 import com.example.demo.entity.Exam;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.example.demo.utils.AjaxJson;
+import com.example.demo.vo.examAddVo;
 
 /**
  * <p>
@@ -15,4 +16,8 @@ import com.example.demo.utils.AjaxJson;
 public interface IExamService extends IService<Exam> {
 
     AjaxJson getByTeacherId(Integer teacherId);
+
+    AjaxJson saveByExamAddVo(examAddVo examAddVo);
+
+    AjaxJson updataByExamAddVo(examAddVo examAddVo);
 }

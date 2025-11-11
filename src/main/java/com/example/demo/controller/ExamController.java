@@ -60,7 +60,7 @@ public class ExamController {
 
     @RequestMapping("/updata/teacher")
     public AjaxJson updataTeacher(@RequestBody examAddVo examAddVo) {
-        return examService.saveByExamAddVo(examAddVo);
+        return examService.updataByExamAddVo(examAddVo);
     }
 
     @RequestMapping("/add/teacher")
