@@ -197,7 +197,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
 import { getStudentExams, type ExamStudentVo } from '@/services/examService'
-import { get } from '@/utils/api'
+import { get, post } from '@/utils/api'
 
 const router = useRouter()
 
@@ -355,7 +355,7 @@ onMounted(() => {
 })
 
 // 进入考试
-const handleTakeExam = (row: any) => {
+const handleTakeExam = async (row: any) => {
   if (row.statusValue !== 1) { // 1表示进行中
     ElMessage.warning('只有进行中的考试才能进入答题')
     return
@@ -365,9 +365,21 @@ const handleTakeExam = (row: any) => {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
-  }).then(() => {
-    // 跳转到考试答题页面
-    router.push(`/student/exam/take/${row.examId}`)
+  }).then(async () => {
+    try {
+      // 发送POST请求到/student-exam/record/enter更新考试状态
+      const response = await post('/student-exam/record/enter', { examId: row.examId })
+      
+      if (response.code === 200) {
+        // 跳转到考试答题页面
+        router.push(`/student/exam/take/${row.examId}`)
+      } else {
+        ElMessage.error(response.msg || '进入考试失败')
+      }
+    } catch (error) {
+      ElMessage.error('进入考试失败')
+      console.error('进入考试失败:', error)
+    }
   }).catch(() => {
     // 取消操作
   })

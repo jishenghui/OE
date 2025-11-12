@@ -49,8 +49,10 @@ public class StudentExamServiceImpl extends ServiceImpl<StudentExamMapper, Stude
         Student student = studentService.getByUserId(currentUser.getUserId());
         if (student == null) return AjaxJson.getError("请先绑定学生信息");
         //检查有没有考试关联
-        StudentExam studentExamNow = this.getOne(new QueryWrapper<StudentExam>().eq("exam_id", studentExam.getExamId()));
-        if (studentExamNow == null) return AjaxJson.getError("请先关联考试");
+        StudentExam studentExamNow = this.getOne(new QueryWrapper<StudentExam>().eq("exam_id", studentExam.getExamId()).eq("student_id", student.getStudentId()));
+        if (studentExamNow == null) {
+            this.recordEnter(studentExam.getExamId());
+        }
         //更新保存时间
         studentExamNow.setSubmitTime(LocalDateTime.now());
         boolean b = this.updateById(studentExamNow);
@@ -94,7 +96,7 @@ public class StudentExamServiceImpl extends ServiceImpl<StudentExamMapper, Stude
         User currentUser = UserContext.getCurrentUser();
         Student student = studentService.getByUserId(currentUser.getUserId());
         if (student == null) return AjaxJson.getError("请先绑定学生信息");
-        StudentExam studentId = this.getOne(new QueryWrapper<StudentExam>().eq("student_id", student.getStudentId()));
+        StudentExam studentId = this.getOne(new QueryWrapper<StudentExam>().eq("student_id", student.getStudentId()).eq("exam_id", examId));
         if (studentId != null) return AjaxJson.getError("请勿重复进入考试");
         StudentExam studentExam = new StudentExam();
         studentExam.setStudentId(student.getStudentId());
@@ -111,7 +113,9 @@ public class StudentExamServiceImpl extends ServiceImpl<StudentExamMapper, Stude
         if (student == null) return AjaxJson.getError("请先绑定学生信息");
         //检查有没有考试关联
         StudentExam studentExamNow = this.getOne(new QueryWrapper<StudentExam>().eq("exam_id", examId));
-        if (studentExamNow == null) return AjaxJson.getError("请先关联考试");
+        if (studentExamNow == null) {
+            this.recordEnter(examId);
+        }
         //更新保存时间
         studentExamNow.setSubmitTime(LocalDateTime.now());
         boolean b = this.updateById(studentExamNow);

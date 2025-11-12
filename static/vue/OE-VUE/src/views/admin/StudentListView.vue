@@ -360,7 +360,8 @@ const handleEditStudent = async (row: any) => {
     if (result.code === 200) {
       // 填充编辑表单数据（只包含后端接受的字段）
       editForm.studentId = String(row.studentId)
-      editForm.userId = row.userId ? String(row.userId) : ''
+      // 修复userId为0的问题：确保正确处理userId
+      editForm.userId = row.userId !== undefined && row.userId !== null ? String(row.userId) : ''
       editForm.classId = row.classId ? String(row.classId) : ''
       editForm.studentNo = row.studentNo || ''
       editForm.enrollmentDate = row.enrollmentDate ? String(new Date(row.enrollmentDate).toISOString().split('T')[0]) : ''
