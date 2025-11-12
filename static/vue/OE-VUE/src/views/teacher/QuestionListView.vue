@@ -1,5 +1,5 @@
 <template class="question-list-view">
-  <AdminLayout>
+  <TeacherLayout>
     <el-card class="question-list-card">
       <template #header>
         <div class="card-header">
@@ -91,7 +91,7 @@
             @current-change="handleCurrentChange" />
         </div>
       </el-card>
-    </AdminLayout>
+    </TeacherLayout>
   </template>
 
 <script setup lang="ts">
@@ -100,7 +100,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Edit, Delete, Search } from '@element-plus/icons-vue'
 import { get } from '../../utils/api'
-import AdminLayout from '../../components/admin/AdminLayout.vue'
+import TeacherLayout from '../../components/teacher/TeacherLayout.vue'
 
 const router = useRouter()
 

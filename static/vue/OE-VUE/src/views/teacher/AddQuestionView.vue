@@ -1,5 +1,5 @@
 <template>
-  <AdminLayout>
+  <TeacherLayout>
     <el-card class="add-question-card">
       <template #header>
         <div class="card-header">
@@ -143,7 +143,7 @@
           </el-form-item>
         </el-form>
       </el-card>
-    </AdminLayout>
+    </TeacherLayout>
   </template>
 
 <script setup lang="ts">
@@ -152,7 +152,7 @@ import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { get, postJson } from '@/utils/api'
 import { useRouter } from 'vue-router'
-import AdminLayout from '../../components/admin/AdminLayout.vue'
+import TeacherLayout from '../../components/teacher/TeacherLayout.vue'
 
 const router = useRouter()
 

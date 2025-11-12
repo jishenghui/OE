@@ -1,5 +1,5 @@
 <template>
-  <AdminLayout>
+  <TeacherLayout>
     <el-card class="edit-exam-card">
       <template #header>
         <div class="card-header">
@@ -89,7 +89,7 @@
           </el-form-item>
         </el-form>
       </el-card>
-    </AdminLayout>
+    </TeacherLayout>
     
     <!-- 题目选择弹窗 -->
   <el-dialog
@@ -167,7 +167,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import { get, postJson } from '../../utils/api'
-import AdminLayout from '../../components/admin/AdminLayout.vue'
+import TeacherLayout from '../../components/teacher/TeacherLayout.vue'
 
 // 定义题目类型
 interface Question {

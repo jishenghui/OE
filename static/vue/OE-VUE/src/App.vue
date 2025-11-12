@@ -18,7 +18,8 @@ html, body {
   height: 100%;
   overflow: hidden;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  color: #fff;
+  color: #333;
+  background-color: #fff;
 }
 
 #app {
@@ -26,6 +27,7 @@ html, body {
   height: 100%;
   position: relative;
   overflow: hidden;
-  color: #fff;
+  color: #333;
+  background-color: #fff;
 }
 </style>

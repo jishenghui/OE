@@ -67,4 +67,20 @@ public class ExamController {
     public AjaxJson addTeacher(@RequestBody examAddVo examAddVo) {
         return examService.saveByExamAddVo(examAddVo);
     }
+
+
+
+
+    @RequestMapping("/query/studentId")
+    public AjaxJson queryByStudentId() {
+        return examService.getByStudentId();
+    }
+
+    /**
+     * 学生查询单个考试
+     */
+    @RequestMapping("/query/exStId")
+    public AjaxJson queryByExStId(@RequestParam Integer examId) {
+        return examService.getByExStId(examId);
+    }
 }

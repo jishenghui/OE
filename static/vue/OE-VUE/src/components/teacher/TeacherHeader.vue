@@ -1,7 +1,8 @@
 <template>
   <el-header height="60px">
     <div class="header-left">
-      <h1>在线考试系统 - 教师控制台</h1>
+      <!-- 跳转到http://localhost:13411/teacher/dashboard -->
+      <h1 @click="goToDashboard" style="cursor: pointer;">在线考试系统 - 教师控制台</h1>
     </div>
     <div class="header-right">
       <el-dropdown>

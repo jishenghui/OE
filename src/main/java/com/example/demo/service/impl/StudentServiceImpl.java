@@ -42,6 +42,11 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
         return getUser(student);
     }
 
+    @Override
+    public Student getByUserId(Integer userId) {
+        return this.getOne(new QueryWrapper<Student>().eq("user_id", userId));
+    }
+
 //    @Override
 //    public AjaxJson add(studentAddVo student,Integer userId) {
 //        Student student1 = new Student();

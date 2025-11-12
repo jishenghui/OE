@@ -25,17 +25,10 @@
       <el-container>
         <el-aside width="200px" class="sidebar">
           <el-menu :default-openeds="['1', '2', '3']" router>
-            <el-sub-menu index="1">
-              <template #title>
-                <el-icon>
-                  <Calendar />
-                </el-icon>
-                <span>考试中心</span>
-              </template>
-              <el-menu-item index="/student/exam/ongoing">进行中的考试</el-menu-item>
-              <el-menu-item index="/student/exam/upcoming">即将开始的考试</el-menu-item>
-              <el-menu-item index="/student/exam/history">历史考试记录</el-menu-item>
-            </el-sub-menu>
+            <el-menu-item index="/student/my-exams">
+            <el-icon><Calendar /></el-icon>
+            <span>我的考试</span>
+          </el-menu-item>
             <el-sub-menu index="2">
               <template #title>
                 <el-icon>
@@ -108,7 +101,7 @@
                 <p>作为学生，您可以在此查看考试安排、参加在线考试、查询成绩和管理课程。</p>
                 <p>请使用左侧菜单进行相应操作。</p>
                 <el-divider />
-                <h4>即将开始的考试</h4>
+                <h4>我的考试安排</h4>
                 <el-table :data="upcomingExams" style="width: 100%">
                   <el-table-column prop="examName" label="考试名称"></el-table-column>
                   <el-table-column prop="courseName" label="课程"></el-table-column>

@@ -182,9 +182,15 @@ const router = createRouter({
           component: () => import('../views/student/DashboardView.vue')
         },
         {
-          path: 'exam/current',
-          name: 'currentExam',
-          component: () => import('../views/student/CurrentExamView.vue')
+          path: 'my-exams',
+          name: 'myExams',
+          component: () => import('../views/student/MyExamsView.vue')
+        },
+        {
+          path: 'exam/take/:id',
+          name: 'examTake',
+          component: () => import('../views/student/ExamTakingView.vue'),
+          props: true
         },
         {
           path: 'score/list',

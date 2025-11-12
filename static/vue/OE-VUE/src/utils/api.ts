@@ -117,9 +117,20 @@ export async function get(url: string, params?: Record<string, any>): Promise<an
   });
 }
 
+/**
+ * POST请求 - 默认使用JSON格式
+ * @param url API路径
+ * @param data 请求数据
+ * @returns Promise<any>
+ */
+export async function post(url: string, data: any): Promise<any> {
+  return postJson(url, data);
+}
+
 export default {
   request: apiRequest,
   get,
+  post,
   postForm,
   postJson
 };

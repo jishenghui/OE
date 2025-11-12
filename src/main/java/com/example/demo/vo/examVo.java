@@ -113,6 +113,10 @@ public class examVo {
          */
         private String correctAnswer;
 
+        /**
+         * 题目ID（关联question_bank表）
+         */
+        private Integer questionId;
 
         /**
          * 难度等级

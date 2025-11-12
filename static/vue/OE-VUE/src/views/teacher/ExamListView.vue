@@ -1,5 +1,5 @@
 <template>
-  <AdminLayout>
+  <TeacherLayout>
     <el-card style="width: 100%; margin: 0 auto;" >
       <template #header>
         <div class="card-header">
@@ -52,7 +52,7 @@
           />
         </div>
       </el-card>
-    </AdminLayout>
+    </TeacherLayout>
 
     <!-- 题目详情弹窗 -->
   <el-dialog
@@ -131,7 +131,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
 import { get } from '../../utils/api'
-import AdminLayout from '../../components/admin/AdminLayout.vue'
+import TeacherLayout from '../../components/teacher/TeacherLayout.vue'
 
 // 定义考试和题目类型
 interface Question {
@@ -241,7 +241,7 @@ const fetchExams = async () => {
 }
 
 const handleCreate = () => {
-  router.push('/teacher/exam/create')
+  router.push('/teacher/exam/add')
 }
 
 const handleView = (exam: Exam) => {
